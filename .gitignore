@@ -2,11 +2,11 @@
 .env
 
 # runtime files
-chat_history.json
-chat_history.backup_*.json
+chat_history*
 client/audio/
 recordings/
 logs/
+*.log
 .vscode/
 .venv/
 __pycache__/

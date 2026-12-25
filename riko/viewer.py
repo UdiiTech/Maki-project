@@ -18,7 +18,7 @@ import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from riko import asr, llm, tts
 from riko.config import ROOT
@@ -31,6 +31,10 @@ _avatar_enabled = False
 _config = None
 _reply_lock = threading.Lock()
 _tts_lock = threading.Lock()
+
+
+def _normalize_lang(value):
+    return "ja" if str(value or "").strip().lower().startswith("ja") else "en"
 
 
 class _Handler(SimpleHTTPRequestHandler):
@@ -73,20 +77,23 @@ class _Handler(SimpleHTTPRequestHandler):
         body = self._read_body()
         if not body:
             return self._send_json({"text": ""})
-        text = asr.transcribe_audio(body, _config)
+        query = parse_qs(urlparse(self.path).query)
+        lang = _normalize_lang((query.get("lang") or ["en"])[0])
+        text = asr.transcribe_audio(body, _config, language=lang)
         print(f"You:  {text}" if text else "[asr] heard nothing", flush=True)
         return self._send_json({"text": text})
 
     def _handle_reply(self):
         payload = json.loads(self._read_body().decode("utf-8") or "{}")
         text = str(payload.get("text") or "").strip()
+        lang = _normalize_lang(payload.get("lang"))
         if not text:
             return self._send_json({"error": "empty text"}, status=400)
         with _reply_lock:
             t0 = time.perf_counter()
-            result = llm.reply_turn(text, _config)
+            result = llm.reply_turn(text, _config, lang=lang)
             elapsed = time.perf_counter() - t0
-        parts = tts.sentences(result["text"])
+        parts = tts.sentences(result["text"], lang=lang)
         print(f"You:  {text}", flush=True)
         print(f"Maki: {result['text']}  [{result['emotion']}]", flush=True)
         print(f"[timing] llm: {elapsed:.2f}s", flush=True)
@@ -99,6 +106,7 @@ class _Handler(SimpleHTTPRequestHandler):
     def _handle_tts(self):
         payload = json.loads(self._read_body().decode("utf-8") or "{}")
         text = str(payload.get("text") or "").strip()
+        lang = _normalize_lang(payload.get("lang"))
         if not text:
             return self._send_json({"error": "empty text"}, status=400)
         try:
@@ -107,7 +115,7 @@ class _Handler(SimpleHTTPRequestHandler):
             speed = 1.0
         with _tts_lock:
             t0 = time.perf_counter()
-            audio = tts.synthesize(text, _config, speed=speed)
+            audio = tts.synthesize(text, _config, speed=speed, lang=lang)
             elapsed = time.perf_counter() - t0
         print(f"[timing] tts: {elapsed:.2f}s", flush=True)
         return self._send_bytes(audio, "audio/wav")

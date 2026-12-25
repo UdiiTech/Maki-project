@@ -193,6 +193,37 @@
       color: var(--accent);
     }
 
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      align-self: stretch;
+      padding: 7px 10px;
+      border-radius: 13px;
+      background: var(--input-bg);
+      border: 1px solid var(--stroke-soft);
+    }
+
+    .lang-option {
+      padding: 4px 3px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .lang-option:hover { color: var(--text); }
+    .lang-option.active { color: var(--accent); }
+    .lang-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .lang-sep { color: var(--faint); font-size: 12px; user-select: none; }
+
     .status {
       display: inline-flex;
       align-items: center;
@@ -1101,11 +1132,19 @@
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(var(--accent-rgb), 0.32);
       }
       .profile-panel .toggle-btn:hover { transform: none; }
+      .profile-panel .lang-switch {
+        margin-bottom: 8px;
+        background: var(--panel-strong);
+        border-color: var(--stroke);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        backdrop-filter: blur(18px) saturate(140%);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+      }
 
       #subtitle {
         position: fixed;
         left: 50%;
-        bottom: calc(max(22px, env(safe-area-inset-bottom)) + 74px);
+        bottom: calc(max(22px, env(safe-area-inset-bottom)) + 130px);
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
@@ -1165,6 +1204,11 @@
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
+    </div>
+    <div id="reply-lang-switch" class="lang-switch" role="group" aria-label="Reply language">
+      <button type="button" class="lang-option active" data-reply-lang="en" aria-pressed="true">English</button>
+      <span class="lang-sep" aria-hidden="true">|</span>
+      <button type="button" class="lang-option" data-reply-lang="ja" aria-pressed="false">日本語</button>
     </div>
     <div id="status" class="status" data-state="idle">
       <span class="status-dot"></span>
@@ -1331,6 +1375,19 @@
       <section class="settings-section">
         <h3 class="settings-title">Voice</h3>
         <div class="settings-row">
+          <div class="settings-row-head"><span>I speak:</span></div>
+          <span class="select-shell">
+            <select id="speak-lang" class="settings-select" aria-label="Input language">
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+            </select>
+          </span>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Mic sensitivity</span><span id="mic-sensitivity-value" class="range-value">80%</span></div>
+          <input id="mic-sensitivity" class="range" type="range" min="0" max="100" step="1" value="80">
+        </div>
+        <div class="settings-row">
           <div class="settings-row-head"><span>Volume</span><span id="voice-volume-value" class="range-value">100%</span></div>
           <input id="voice-volume" class="range" type="range" min="0" max="100" step="1" value="100">
         </div>
@@ -1393,6 +1450,7 @@
     const bgImageClear = $('bg-image-clear');
     const accentPicker = $('accent-picker');
     const showChatInput = $('show-chat');
+    const speakLangSelect = $('speak-lang');
     const resetSettingsBtn = $('reset-settings');
 
     let appReady = false;
@@ -1597,13 +1655,13 @@
       });
     }
 
-    async function fetchAudio(text, signal) {
+    async function fetchAudio(text, signal, lang = 'en') {
       let res;
       try {
         res = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, speed: settings.speed }),
+          body: JSON.stringify({ text, speed: settings.speed, lang }),
           signal,
         });
       } catch (err) {
@@ -1626,11 +1684,11 @@
       }
     }
 
-    async function speakSentences(sentences, myToken, signal) {
+    async function speakSentences(sentences, myToken, signal, lang = 'en') {
       if (!sentences.length) return;
       speaking = true;
       loudest = 0.05;
-      let nextPromise = fetchAudio(sentences[0], signal);
+      let nextPromise = fetchAudio(sentences[0], signal, lang);
       try {
         for (let i = 0; i < sentences.length; i += 1) {
           const currentPromise = nextPromise;
@@ -1638,7 +1696,7 @@
           const buffer = await currentPromise;
           if (myToken !== token || signal.aborted) return;
           if (i + 1 < sentences.length) {
-            nextPromise = fetchAudio(sentences[i + 1], signal).catch((err) => {
+            nextPromise = fetchAudio(sentences[i + 1], signal, lang).catch((err) => {
               if (err?.name === 'AbortError' || myToken !== token) return null;
               return { audioError: err };
             });
@@ -1674,26 +1732,94 @@
 
     const vad = {
       inSpeech: false,
-      noiseFloor: 0.005,
+      noiseFloor: 0.002,
+      startThreshold: 0.0053,
+      releaseThreshold: 0.0029,
       preroll: [],
       utterance: [],
+      candidate: [],
+      candidateStart: 0,
+      candidateLastLoud: 0,
       speechStart: 0,
       lastLoud: 0,
       lastLoudIndex: 0,
       blockDur: 0.043,
       lastSpeechDuration: 0,
+      calibrating: false,
+      calSamples: [],
+      calStart: 0,
+      calResolve: null,
+      minSpeechMs: 400,
     };
+    const CALIBRATION_MS = 1000;
     let listenReadyAt = 0;
+
+    function updateMicThresholds() {
+      const sensitivity = clampNumber(settings?.micSensitivity, 0, 1, 0.8);
+      const noise = Math.max(0.0005, vad.noiseFloor);
+      vad.startThreshold = Math.max(
+        0.0025 + (1 - sensitivity) * 0.010,
+        noise * (1.5 + (1 - sensitivity) * 2.0) + 0.0015,
+      );
+      vad.releaseThreshold = Math.max(
+        0.0015 + (1 - sensitivity) * 0.0035,
+        noise * (1.1 + (1 - sensitivity) * 0.4),
+        vad.startThreshold * 0.55,
+      );
+      vad.releaseThreshold = Math.min(vad.releaseThreshold, vad.startThreshold * 0.9);
+    }
 
     function resetVad() {
       vad.inSpeech = false;
-      vad.noiseFloor = 0.005;
       vad.preroll = [];
       vad.utterance = [];
+      vad.candidate = [];
+      vad.candidateStart = 0;
+      vad.candidateLastLoud = 0;
       vad.speechStart = 0;
       vad.lastLoud = 0;
       vad.lastLoudIndex = 0;
       vad.lastSpeechDuration = 0;
+      if (vad.calResolve) {
+        const finish = vad.calResolve;
+        vad.calResolve = null;
+        vad.calibrating = false;
+        vad.calSamples = [];
+        finish();
+      }
+    }
+
+    function finishCalibration() {
+      if (!vad.calibrating) return;
+      vad.calibrating = false;
+      const samples = vad.calSamples.slice().sort((a, b) => a - b);
+      const idx = samples.length ? Math.min(samples.length - 1, Math.floor((samples.length - 1) * 0.8)) : -1;
+      const room = idx >= 0 ? samples[idx] : 0.002;
+      vad.noiseFloor = Math.max(0.0008, Math.min(0.15, room));
+      updateMicThresholds();
+      vad.calSamples = [];
+      listenReadyAt = performance.now() + 120;
+      const finish = vad.calResolve;
+      vad.calResolve = null;
+      if (finish) finish();
+      if (conversationOn && !turnBusy) {
+        setStatus('listening');
+        refreshHint(true);
+      }
+    }
+
+    function calibrateRoomNoise() {
+      return new Promise((resolve) => {
+        resetVad();
+        vad.calibrating = true;
+        vad.calSamples = [];
+        vad.calStart = performance.now();
+        vad.calResolve = resolve;
+        listenReadyAt = Infinity;
+        setStatus('listening');
+        setHint('Measuring room noise... stay quiet for a second.');
+        setTimeout(finishCalibration, CALIBRATION_MS + 150);
+      });
     }
 
     async function refreshMics(allowPrompt = false) {
@@ -1785,41 +1911,79 @@
     function onMicAudio(event) {
       if (!conversationOn || status !== 'listening' || turnBusy) return;
       const now = performance.now();
-      if (now < listenReadyAt) { vad.preroll = []; return; }
       const input = event.inputBuffer.getChannelData(0);
       const block = new Float32Array(input);
       let sum = 0;
       for (let i = 0; i < block.length; i += 1) sum += block[i] * block[i];
       const rms = Math.sqrt(sum / block.length);
 
+      if (vad.calibrating) {
+        vad.calSamples.push(rms);
+        if (now - vad.calStart >= CALIBRATION_MS) finishCalibration();
+        return;
+      }
+      if (now < listenReadyAt) { vad.preroll = []; return; }
+      const maxPreroll = Math.max(2, Math.ceil(0.6 / vad.blockDur));
+
       if (!vad.inSpeech) {
-        if (rms < 0.04) vad.noiseFloor = Math.max(0.001, Math.min(0.03, vad.noiseFloor * 0.94 + rms * 0.06));
-        const startThreshold = Math.max(0.012, Math.min(0.045, vad.noiseFloor * 2.5 + 0.005));
-        if (rms > startThreshold) {
-          vad.inSpeech = true;
-          vad.utterance = [...vad.preroll, block];
-          vad.preroll = [];
-          vad.speechStart = now;
-          vad.lastLoud = now;
-          vad.lastLoudIndex = vad.utterance.length - 1;
-        } else {
-          vad.preroll.push(block);
-          const maxPreroll = Math.max(2, Math.ceil(0.45 / vad.blockDur));
-          while (vad.preroll.length > maxPreroll) vad.preroll.shift();
+        const gate = vad.candidate.length ? vad.releaseThreshold : vad.startThreshold;
+        if (rms >= gate) {
+          if (!vad.candidate.length) vad.candidateStart = now;
+          vad.candidate.push(block);
+          vad.candidateLastLoud = now;
+          const maxCandidate = Math.max(2, Math.ceil(0.8 / vad.blockDur));
+          while (vad.candidate.length > maxCandidate) {
+            vad.preroll.push(vad.candidate.shift());
+            while (vad.preroll.length > maxPreroll) vad.preroll.shift();
+          }
+          if (vad.candidate.length * vad.blockDur * 1000 >= vad.minSpeechMs) {
+            vad.inSpeech = true;
+            vad.speechStart = vad.candidateStart;
+            vad.lastLoud = now;
+            vad.utterance = [...vad.preroll, ...vad.candidate];
+            vad.lastLoudIndex = vad.utterance.length - 1;
+            vad.preroll = [];
+            vad.candidate = [];
+          }
+          return;
         }
+        if (vad.candidate.length) {
+          if (now - vad.candidateLastLoud <= 120) {
+            vad.candidate.push(block);
+            if (vad.candidate.length * vad.blockDur * 1000 >= vad.minSpeechMs) {
+              vad.inSpeech = true;
+              vad.speechStart = vad.candidateStart;
+              vad.lastLoud = now;
+              vad.utterance = [...vad.preroll, ...vad.candidate];
+              vad.lastLoudIndex = vad.utterance.length - 1;
+              vad.preroll = [];
+              vad.candidate = [];
+            }
+          } else {
+            vad.preroll.push(...vad.candidate);
+            while (vad.preroll.length > maxPreroll) vad.preroll.shift();
+            vad.candidate = [];
+            vad.candidateStart = 0;
+            vad.candidateLastLoud = 0;
+            vad.preroll.push(block);
+            while (vad.preroll.length > maxPreroll) vad.preroll.shift();
+          }
+          return;
+        }
+        vad.preroll.push(block);
+        while (vad.preroll.length > maxPreroll) vad.preroll.shift();
         return;
       }
 
       vad.utterance.push(block);
-      const release = Math.max(0.007, Math.min(0.025, vad.noiseFloor * 1.8 + 0.003));
-      if (rms > release) {
+      if (rms >= vad.releaseThreshold) {
         vad.lastLoud = now;
         vad.lastLoudIndex = vad.utterance.length - 1;
       }
       const speechMs = now - vad.speechStart;
       const silenceMs = now - vad.lastLoud;
       const totalMs = vad.utterance.length * vad.blockDur * 1000;
-      if ((speechMs > 300 && silenceMs > 750) || totalMs > 14000) {
+      if ((speechMs > vad.minSpeechMs && silenceMs > 750) || totalMs > 14000) {
         finalizeUtterance();
       }
     }
@@ -1833,7 +1997,7 @@
       vad.inSpeech = false;
       vad.utterance = [];
       vad.preroll = [];
-      if (activeSpeechMs < 180) return;
+      if (activeSpeechMs < vad.minSpeechMs) return;
       let total = 0;
       for (const b of blocks) total += b.length;
       if (total < audioCtx.sampleRate * 0.2) return;
@@ -1895,6 +2059,8 @@
       const myToken = ++token;
       turnController = new AbortController();
       const signal = turnController.signal;
+      const replyLang = settings.replyLang === 'ja' ? 'ja' : 'en';
+      const speakLang = settings.speakLang === 'ja' ? 'ja' : 'en';
       clearSubtitle();
       resetVad();
       setStatus('thinking');
@@ -1904,7 +2070,7 @@
         let userText = input.text;
         if (input.audio) {
           const wav = encodeWav(downsample(input.audio, input.sampleRate), 16000);
-          const resT = await fetch('/api/transcribe', {
+          const resT = await fetch(`/api/transcribe?lang=${encodeURIComponent(speakLang)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/octet-stream' },
             body: wav,
@@ -1924,7 +2090,7 @@
         const res = await fetch('/api/reply', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: userText }),
+          body: JSON.stringify({ text: userText, lang: replyLang }),
           signal,
         });
         if (!res.ok) throw new Error('Maki could not answer');
@@ -1939,7 +2105,7 @@
 
         const sentences = Array.isArray(data.sentences) && data.sentences.length
           ? data.sentences : [data.reply];
-        await speakSentences(sentences, myToken, signal);
+        await speakSentences(sentences, myToken, signal, replyLang);
       } catch (e) {
         if (myToken === token && e?.name !== 'AbortError') {
           hideTyping();
@@ -1971,6 +2137,8 @@
       try {
         await ensureAudioContext();
         await openMic();
+        if (!conversationOn) return;
+        await calibrateRoomNoise();
         if (!conversationOn) return;
         beginListening(true);
       } catch (e) {
@@ -2044,7 +2212,10 @@
         try {
           await ensureAudioContext();
           await openMic();
-          if (conversationOn && !turnBusy) beginListening(true);
+          if (conversationOn && !turnBusy) {
+            await calibrateRoomNoise();
+            if (conversationOn && !turnBusy) beginListening(true);
+          }
         } catch (e) {
           conversationOn = false;
           closeMic();
@@ -2102,6 +2273,9 @@
       showChat: true,
       volume: 1,
       speed: 1,
+      micSensitivity: 0.8,
+      replyLang: 'en',
+      speakLang: 'en',
     };
 
     function clampNumber(value, min, max, fallback) {
@@ -2134,6 +2308,9 @@
         base.bubbleOpacity = clampNumber(raw.bubbleOpacity, 0, 1, base.bubbleOpacity);
         base.volume = clampNumber(raw.volume, 0, 1, base.volume);
         base.speed = clampNumber(raw.speed, 0.7, 1.5, base.speed);
+        base.micSensitivity = clampNumber(raw.micSensitivity, 0, 1, base.micSensitivity);
+        base.replyLang = raw.replyLang === 'ja' ? 'ja' : 'en';
+        base.speakLang = raw.speakLang === 'ja' ? 'ja' : 'en';
         base.showChat = typeof raw.showChat === 'boolean' ? raw.showChat : base.showChat;
       }
       return base;
@@ -2234,6 +2411,7 @@
       document.documentElement.style.setProperty('--bubble-alpha', String(settings.bubbleOpacity));
       chatPanel.classList.toggle('panel-hidden', !settings.showChat);
       volumeGain.gain.value = clampNumber(settings.volume, 0, 1, 1);
+      updateMicThresholds();
       if (avatarApi) avatarApi.apply();
     }
 
@@ -2276,6 +2454,13 @@
       setRange('bubble-opacity', Math.round(settings.bubbleOpacity * 100), `${Math.round(settings.bubbleOpacity * 100)}%`);
       setRange('voice-volume', Math.round(settings.volume * 100), `${Math.round(settings.volume * 100)}%`);
       setRange('voice-speed', Math.round(settings.speed * 100), `${Math.round(settings.speed * 100)}%`);
+      setRange('mic-sensitivity', Math.round(settings.micSensitivity * 100), `${Math.round(settings.micSensitivity * 100)}%`);
+      document.querySelectorAll('.lang-option').forEach((btn) => {
+        const active = btn.dataset.replyLang === settings.replyLang;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (speakLangSelect) speakLangSelect.value = settings.speakLang;
     }
 
     function bindRange(id, key, fromSlider) {
@@ -2321,6 +2506,38 @@
       clearSettingsNote();
     });
     accentPicker.addEventListener('change', () => saveSettings(true));
+
+    document.querySelectorAll('.lang-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        settings.replyLang = btn.dataset.replyLang === 'ja' ? 'ja' : 'en';
+        syncSettingsUI();
+        saveSettings(true);
+        clearSettingsNote();
+      });
+    });
+
+    speakLangSelect.addEventListener('change', () => {
+      const next = speakLangSelect.value === 'ja' ? 'ja' : 'en';
+      if (next === 'ja') {
+        let allowed = false;
+        try { allowed = localStorage.getItem('makiJaAsrConsent') === '1'; } catch {}
+        if (!allowed) {
+          const ok = window.confirm(
+            'Japanese input uses the multilingual Whisper "small" model on CPU. '
+            + 'It may download about 500 MB the first time you speak Japanese. Allow Japanese input?'
+          );
+          if (!ok) {
+            speakLangSelect.value = settings.speakLang;
+            return;
+          }
+          try { localStorage.setItem('makiJaAsrConsent', '1'); } catch {}
+        }
+      }
+      settings.speakLang = next;
+      syncSettingsUI();
+      saveSettings(true);
+      clearSettingsNote();
+    });
 
     bgModeSelect.addEventListener('change', () => {
       settings.bgMode = bgModeSelect.value;
@@ -2427,6 +2644,7 @@
     bindRange('bubble-opacity', 'bubbleOpacity', (v) => v / 100);
     bindRange('voice-volume', 'volume', (v) => v / 100);
     bindRange('voice-speed', 'speed', (v) => v / 100);
+    bindRange('mic-sensitivity', 'micSensitivity', (v) => v / 100);
 
     resetSettingsBtn.addEventListener('click', () => {
       settings = { ...DEFAULT_SETTINGS };
