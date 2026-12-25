@@ -3,6 +3,11 @@
 
 # runtime files
 chat_history.json
+chat_history.backup_*.json
 client/audio/
+recordings/
+logs/
+.vscode/
 .venv/
 __pycache__/
+*.pyc

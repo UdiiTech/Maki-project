@@ -3,28 +3,1355 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Riko</title>
-  <link rel="icon" href="data:,">
+  <title>Maki</title>
+  <link rel="icon" type="image/x-icon" href="/maki.ico">
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
-    #start {
-      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-      font: 20px sans-serif; color: #444; background: rgba(255, 255, 255, 0.8); cursor: pointer;
+    :root {
+      --bg: #0b0912;
+      --panel: rgba(25, 22, 36, 0.58);
+      --panel-strong: rgba(31, 27, 44, 0.78);
+      --stroke: rgba(255, 255, 255, 0.09);
+      --stroke-soft: rgba(255, 255, 255, 0.06);
+      --text: #f6f2fb;
+      --muted: rgba(246, 242, 251, 0.56);
+      --faint: rgba(246, 242, 251, 0.34);
+      --accent: #ff86b2;
+      --accent-strong: #ff6396;
+      --violet: #b992ff;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select { font-family: inherit; }
+
+    #backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(1100px 700px at 50% 42%, rgba(93, 62, 128, 0.30), transparent 68%),
+        radial-gradient(900px 620px at 12% 12%, rgba(255, 110, 158, 0.13), transparent 62%),
+        radial-gradient(900px 700px at 88% 88%, rgba(97, 122, 255, 0.13), transparent 64%),
+        linear-gradient(160deg, #0d0b15 0%, #09070f 55%, #0d0a14 100%);
+    }
+
+    .glow {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(90px);
+      opacity: 0.55;
+      will-change: transform;
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+
+    .glow-1 {
+      width: 520px;
+      height: 520px;
+      left: 8%;
+      top: -12%;
+      background: rgba(255, 111, 163, 0.18);
+    }
+
+    .glow-2 {
+      width: 620px;
+      height: 620px;
+      right: 2%;
+      bottom: -20%;
+      background: rgba(145, 112, 255, 0.20);
+      animation-delay: -8s;
+      animation-duration: 28s;
+    }
+
+    .glow-3 {
+      width: 420px;
+      height: 420px;
+      left: 44%;
+      top: 36%;
+      background: rgba(255, 163, 210, 0.10);
+      animation-delay: -14s;
+      animation-duration: 25s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate3d(-18px, -10px, 0) scale(1); }
+      100% { transform: translate3d(22px, 18px, 0) scale(1.08); }
+    }
+
+    #avatar-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    #avatar-stage canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .panel {
+      position: fixed;
+      z-index: 5;
+      background: var(--panel);
+      -webkit-backdrop-filter: blur(30px) saturate(150%);
+      backdrop-filter: blur(30px) saturate(150%);
+      border: 1px solid var(--stroke);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .profile-panel {
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 292px;
+      padding: 24px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: panelIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .chat-panel {
+      right: 28px;
+      top: 28px;
+      bottom: 28px;
+      width: 372px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: panelIn 0.7s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(calc(-50% + 18px)); }
+      to { opacity: 1; }
+    }
+
+    .profile-panel { animation-name: profileIn; }
+    .chat-panel { animation-name: chatIn; }
+
+    @keyframes profileIn {
+      from { opacity: 0; transform: translateY(-46%) scale(0.97); }
+      to { opacity: 1; transform: translateY(-50%) scale(1); }
+    }
+
+    @keyframes chatIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .monogram {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 17px;
+      font-size: 23px;
+      font-weight: 700;
+      color: #24101b;
+      background: linear-gradient(135deg, #ffd4e2 0%, #ff9dc0 48%, #c9a6ff 100%);
+      box-shadow: 0 12px 28px rgba(255, 120, 170, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .profile-head h1 {
+      margin: 0;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .role {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      align-self: flex-start;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--stroke-soft);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: rgba(246, 242, 251, 0.82);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8f8a9e;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .status[data-state="listening"] {
+      background: rgba(94, 230, 168, 0.10);
+      border-color: rgba(94, 230, 168, 0.20);
+    }
+    .status[data-state="listening"] .status-dot {
+      background: #5ee6a8;
+      box-shadow: 0 0 0 5px rgba(94, 230, 168, 0.13);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    .status[data-state="thinking"] {
+      background: rgba(255, 207, 92, 0.10);
+      border-color: rgba(255, 207, 92, 0.20);
+    }
+    .status[data-state="thinking"] .status-dot {
+      background: #ffcf5c;
+      box-shadow: 0 0 0 5px rgba(255, 207, 92, 0.13);
+      animation: pulse 0.9s ease-in-out infinite;
+    }
+    .status[data-state="speaking"] {
+      background: rgba(255, 134, 178, 0.11);
+      border-color: rgba(255, 134, 178, 0.22);
+    }
+    .status[data-state="speaking"] .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(255, 134, 178, 0.14);
+      animation: pulse 1.05s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.78); opacity: 0.65; }
+    }
+
+    .toggle-btn {
+      position: relative;
+      width: 100%;
+      height: 62px;
+      border: 0;
+      border-radius: 19px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      color: #24101b;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.005em;
+      background: linear-gradient(135deg, #ffd6e4 0%, #ff9dc0 48%, #c9a6ff 100%);
+      box-shadow: 0 16px 36px rgba(255, 122, 175, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.18s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+    }
+
+    .toggle-btn:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 20px 42px rgba(255, 122, 175, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .toggle-btn:active { transform: scale(0.985); }
+
+    .toggle-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, #ff6d8f 0%, #ff87ad 55%, #f070a0 100%);
+      box-shadow: 0 16px 38px rgba(255, 88, 128, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-icon {
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 7px 0 7px 12px;
+      border-color: transparent transparent transparent currentColor;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-btn.active .btn-icon {
+      width: 12px;
+      height: 12px;
+      border: 0;
+      border-radius: 3px;
+      background: currentColor;
+    }
+
+    .mic-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .select-shell {
+      position: relative;
+      display: block;
+    }
+
+    .select-shell::after {
+      content: "";
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-right: 1.5px solid var(--muted);
+      border-bottom: 1.5px solid var(--muted);
+      transform: translateY(-70%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    #mic-select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 11px 38px 11px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--stroke-soft);
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      text-overflow: ellipsis;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      color-scheme: dark;
+    }
+
+    #mic-select:hover { background: rgba(255, 255, 255, 0.08); }
+    #mic-select:focus { border-color: rgba(255, 134, 178, 0.45); }
+    #mic-select option { background: #1a1626; color: var(--text); }
+
+    .hint {
+      margin: 0;
+      min-height: 34px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      transition: color 0.25s ease;
+    }
+
+    .hint.error { color: #ff9ba8; }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 22px 15px;
+      border-bottom: 1px solid var(--stroke-soft);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.075em;
+      text-transform: uppercase;
+      color: rgba(246, 242, 251, 0.70);
+    }
+
+    .chat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.20);
+    }
+
+    .messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    }
+
+    .messages::-webkit-scrollbar { width: 6px; }
+    .messages::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--faint);
+      padding: 20px;
+    }
+
+    .empty-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--stroke-soft);
+      color: var(--accent);
+      font-size: 19px;
+      letter-spacing: 0.08em;
+    }
+
+    .empty-state p { margin: 0; font-size: 13px; }
+
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      animation: bubbleIn 0.30s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      user-select: text;
+    }
+
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .msg.maki {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      border-bottom-left-radius: 6px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      color: #fff;
+      background: linear-gradient(135deg, rgba(255, 122, 168, 0.94), rgba(170, 132, 255, 0.90));
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 10px 24px rgba(255, 122, 168, 0.20);
+    }
+
+    .msg.typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      padding: 14px 16px;
+    }
+
+    .msg.typing span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      animation: typingDot 1.2s ease-in-out infinite;
+    }
+
+    .msg.typing span:nth-child(2) { animation-delay: 0.16s; }
+    .msg.typing span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes typingDot {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.40; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px;
+      border-top: 1px solid var(--stroke-soft);
+      background: rgba(12, 10, 19, 0.22);
+    }
+
+    #text-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 15px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke-soft);
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    #text-input::placeholder { color: var(--faint); }
+    #text-input:focus { border-color: rgba(255, 134, 178, 0.45); background: rgba(255, 255, 255, 0.075); }
+    #text-input:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    #send-btn {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border: 0;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #24101b;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffd0e1, #c9a6ff);
+      box-shadow: 0 8px 20px rgba(255, 122, 168, 0.20);
+      transition: transform 0.18s ease, opacity 0.2s ease;
+    }
+
+    #send-btn:hover { transform: translateY(-1px); }
+    #send-btn:active { transform: scale(0.96); }
+    #send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+    #send-btn svg { width: 18px; height: 18px; }
+
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: #0b0912;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.10);
+      border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+    }
+
+    #loading-text {
+      margin: 0;
+      max-width: 420px;
+      padding: 0 24px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    #loading-text.error { color: #ff9ba8; }
+    #loading-screen.error .loader-ring { display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 1100px) {
+      .profile-panel { left: 18px; width: 258px; padding: 20px 18px 18px; }
+      .chat-panel { right: 18px; width: 330px; }
+    }
+
+    @media (max-width: 860px) {
+      .profile-panel { top: 18px; transform: none; left: 14px; right: 14px; width: auto; animation-name: chatIn; }
+      .chat-panel { left: 14px; right: 14px; bottom: 14px; top: auto; width: auto; height: 46vh; }
+    }
+  </style>
+  <style>
+    html[data-theme="dark"] {
+      --bg: #0b0912;
+      --panel: rgba(25, 22, 36, 0.58);
+      --panel-strong: rgba(31, 27, 44, 0.82);
+      --stroke: rgba(255, 255, 255, 0.09);
+      --stroke-soft: rgba(255, 255, 255, 0.06);
+      --text: #f6f2fb;
+      --muted: rgba(246, 242, 251, 0.56);
+      --faint: rgba(246, 242, 251, 0.34);
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --maki-bubble-rgb: 255, 255, 255;
+      --maki-bubble-base: 0.075;
+      --maki-bubble-border: rgba(255, 255, 255, 0.075);
+      --input-bg: rgba(255, 255, 255, 0.055);
+      --input-bg-hover: rgba(255, 255, 255, 0.08);
+      --chat-footer: rgba(12, 10, 19, 0.22);
+      --status-text: rgba(246, 242, 251, 0.82);
+      --status-idle-bg: rgba(255, 255, 255, 0.055);
+      --status-idle-dot: #8f8a9e;
+      --scroll-thumb: rgba(255, 255, 255, 0.14);
+      --header-text: rgba(246, 242, 251, 0.70);
+      --dot-bg: rgba(255, 255, 255, 0.20);
+      --typing-dot: rgba(255, 255, 255, 0.55);
+      --option-bg: #1a1626;
+      --loader-track: rgba(255, 255, 255, 0.10);
+      --loader-bg: #0b0912;
+      --error-text: #ff9ba8;
+      --field-bg: rgba(255, 255, 255, 0.045);
+      --field-border: rgba(255, 255, 255, 0.075);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1edf8;
+      --panel: rgba(255, 255, 255, 0.62);
+      --panel-strong: rgba(255, 255, 255, 0.86);
+      --stroke: rgba(39, 25, 63, 0.11);
+      --stroke-soft: rgba(39, 25, 63, 0.075);
+      --text: #221a2e;
+      --muted: rgba(34, 26, 46, 0.62);
+      --faint: rgba(34, 26, 46, 0.42);
+      --shadow: 0 28px 70px rgba(59, 38, 92, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      --maki-bubble-rgb: 255, 255, 255;
+      --maki-bubble-base: 0.70;
+      --maki-bubble-border: rgba(39, 25, 63, 0.08);
+      --input-bg: rgba(39, 25, 63, 0.055);
+      --input-bg-hover: rgba(39, 25, 63, 0.085);
+      --chat-footer: rgba(255, 255, 255, 0.24);
+      --status-text: rgba(34, 26, 46, 0.82);
+      --status-idle-bg: rgba(39, 25, 63, 0.05);
+      --status-idle-dot: #8d85a0;
+      --scroll-thumb: rgba(39, 25, 63, 0.18);
+      --header-text: rgba(34, 26, 46, 0.68);
+      --dot-bg: rgba(39, 25, 63, 0.22);
+      --typing-dot: rgba(34, 26, 46, 0.42);
+      --option-bg: #f7f3fc;
+      --loader-track: rgba(39, 25, 63, 0.12);
+      --loader-bg: #eee8f6;
+      --error-text: #c02d55;
+      --field-bg: rgba(39, 25, 63, 0.045);
+      --field-border: rgba(39, 25, 63, 0.10);
+    }
+
+    html[data-theme="sakura"] {
+      --bg: #170d14;
+      --panel: rgba(56, 26, 46, 0.58);
+      --panel-strong: rgba(66, 31, 54, 0.84);
+      --stroke: rgba(255, 220, 235, 0.12);
+      --stroke-soft: rgba(255, 220, 235, 0.075);
+      --text: #fff0f7;
+      --muted: rgba(255, 235, 246, 0.62);
+      --faint: rgba(255, 235, 246, 0.40);
+      --shadow: 0 28px 80px rgba(20, 5, 15, 0.55), inset 0 1px 0 rgba(255, 235, 246, 0.09);
+      --maki-bubble-rgb: 255, 238, 247;
+      --maki-bubble-base: 0.10;
+      --maki-bubble-border: rgba(255, 220, 235, 0.10);
+      --input-bg: rgba(255, 225, 240, 0.075);
+      --input-bg-hover: rgba(255, 225, 240, 0.11);
+      --chat-footer: rgba(28, 10, 22, 0.25);
+      --status-text: rgba(255, 240, 248, 0.86);
+      --status-idle-bg: rgba(255, 225, 240, 0.07);
+      --status-idle-dot: #b7a0ae;
+      --scroll-thumb: rgba(255, 225, 240, 0.18);
+      --header-text: rgba(255, 238, 247, 0.72);
+      --dot-bg: rgba(255, 225, 240, 0.22);
+      --typing-dot: rgba(255, 235, 246, 0.58);
+      --option-bg: #3a1c30;
+      --loader-track: rgba(255, 225, 240, 0.12);
+      --loader-bg: #170d14;
+      --error-text: #ffb3c1;
+      --field-bg: rgba(255, 225, 240, 0.06);
+      --field-border: rgba(255, 225, 240, 0.10);
+    }
+
+    html[data-theme="midnight"] {
+      --bg: #060a16;
+      --panel: rgba(14, 22, 46, 0.60);
+      --panel-strong: rgba(18, 28, 58, 0.86);
+      --stroke: rgba(190, 215, 255, 0.12);
+      --stroke-soft: rgba(190, 215, 255, 0.075);
+      --text: #eef3ff;
+      --muted: rgba(224, 235, 255, 0.60);
+      --faint: rgba(224, 235, 255, 0.38);
+      --shadow: 0 28px 80px rgba(0, 3, 15, 0.65), inset 0 1px 0 rgba(210, 225, 255, 0.09);
+      --maki-bubble-rgb: 200, 220, 255;
+      --maki-bubble-base: 0.10;
+      --maki-bubble-border: rgba(190, 215, 255, 0.10);
+      --input-bg: rgba(190, 215, 255, 0.07);
+      --input-bg-hover: rgba(190, 215, 255, 0.11);
+      --chat-footer: rgba(4, 8, 20, 0.28);
+      --status-text: rgba(232, 240, 255, 0.86);
+      --status-idle-bg: rgba(190, 215, 255, 0.07);
+      --status-idle-dot: #8f9bb8;
+      --scroll-thumb: rgba(190, 215, 255, 0.18);
+      --header-text: rgba(232, 240, 255, 0.72);
+      --dot-bg: rgba(190, 215, 255, 0.22);
+      --typing-dot: rgba(225, 235, 255, 0.58);
+      --option-bg: #101a34;
+      --loader-track: rgba(190, 215, 255, 0.12);
+      --loader-bg: #060a16;
+      --error-text: #ff9db0;
+      --field-bg: rgba(190, 215, 255, 0.055);
+      --field-border: rgba(190, 215, 255, 0.10);
+    }
+
+    html[data-theme="ocean"] {
+      --bg: #05161a;
+      --panel: rgba(10, 40, 46, 0.58);
+      --panel-strong: rgba(12, 48, 55, 0.86);
+      --stroke: rgba(170, 245, 240, 0.12);
+      --stroke-soft: rgba(170, 245, 240, 0.075);
+      --text: #e9fffb;
+      --muted: rgba(214, 250, 246, 0.60);
+      --faint: rgba(214, 250, 246, 0.40);
+      --shadow: 0 28px 80px rgba(0, 10, 12, 0.60), inset 0 1px 0 rgba(200, 255, 250, 0.08);
+      --maki-bubble-rgb: 190, 250, 244;
+      --maki-bubble-base: 0.09;
+      --maki-bubble-border: rgba(170, 245, 240, 0.10);
+      --input-bg: rgba(170, 245, 240, 0.07);
+      --input-bg-hover: rgba(170, 245, 240, 0.11);
+      --chat-footer: rgba(2, 18, 22, 0.26);
+      --status-text: rgba(228, 255, 251, 0.86);
+      --status-idle-bg: rgba(170, 245, 240, 0.07);
+      --status-idle-dot: #89a8a5;
+      --scroll-thumb: rgba(170, 245, 240, 0.18);
+      --header-text: rgba(226, 255, 250, 0.72);
+      --dot-bg: rgba(170, 245, 240, 0.22);
+      --typing-dot: rgba(215, 250, 246, 0.58);
+      --option-bg: #0b2c33;
+      --loader-track: rgba(170, 245, 240, 0.12);
+      --loader-bg: #05161a;
+      --error-text: #ffb0aa;
+      --field-bg: rgba(170, 245, 240, 0.055);
+      --field-border: rgba(170, 245, 240, 0.10);
+    }
+
+    html[data-theme="lavender"] {
+      --bg: #110d20;
+      --panel: rgba(35, 28, 64, 0.58);
+      --panel-strong: rgba(42, 33, 74, 0.86);
+      --stroke: rgba(230, 215, 255, 0.12);
+      --stroke-soft: rgba(230, 215, 255, 0.075);
+      --text: #f6f0ff;
+      --muted: rgba(238, 228, 255, 0.60);
+      --faint: rgba(238, 228, 255, 0.40);
+      --shadow: 0 28px 80px rgba(8, 4, 20, 0.60), inset 0 1px 0 rgba(240, 230, 255, 0.08);
+      --maki-bubble-rgb: 235, 220, 255;
+      --maki-bubble-base: 0.09;
+      --maki-bubble-border: rgba(230, 215, 255, 0.10);
+      --input-bg: rgba(230, 215, 255, 0.07);
+      --input-bg-hover: rgba(230, 215, 255, 0.11);
+      --chat-footer: rgba(12, 8, 26, 0.25);
+      --status-text: rgba(244, 236, 255, 0.86);
+      --status-idle-bg: rgba(230, 215, 255, 0.07);
+      --status-idle-dot: #a49ab8;
+      --scroll-thumb: rgba(230, 215, 255, 0.18);
+      --header-text: rgba(242, 234, 255, 0.72);
+      --dot-bg: rgba(230, 215, 255, 0.22);
+      --typing-dot: rgba(238, 228, 255, 0.58);
+      --option-bg: #221a40;
+      --loader-track: rgba(230, 215, 255, 0.12);
+      --loader-bg: #110d20;
+      --error-text: #ffb0c0;
+      --field-bg: rgba(230, 215, 255, 0.055);
+      --field-border: rgba(230, 215, 255, 0.10);
+    }
+
+    #backdrop { background: transparent; }
+
+    #bg-layer {
+      position: absolute;
+      inset: -40px;
+      z-index: 0;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      transition: filter 0.25s ease;
+    }
+
+    #bg-dim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .glow { z-index: 2; }
+    .glow-1 { background: rgba(var(--accent-rgb, 255, 134, 178), 0.16); }
+    .glow-2 { background: rgba(var(--accent2-rgb, 185, 146, 255), 0.19); }
+    .glow-3 { background: rgba(var(--accent-rgb, 255, 134, 178), 0.09); }
+    #backdrop.mode-solid .glow,
+    #backdrop.mode-image .glow { display: none; }
+
+    .profile-head > div:not(.monogram) { min-width: 0; flex: 1; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      margin-left: auto;
+      border-radius: 12px;
+      border: 1px solid var(--stroke-soft);
+      background: var(--input-bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .icon-btn:hover { background: var(--input-bg-hover); border-color: var(--accent-border, rgba(255, 134, 178, 0.45)); transform: translateY(-1px); }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    .role { color: var(--accent); }
+    .monogram { color: var(--on-accent, #24101b); background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 12px 28px rgba(var(--accent-rgb), 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .status { background: var(--status-idle-bg); color: var(--status-text); }
+    .status-dot { background: var(--status-idle-dot); }
+    .status[data-state="speaking"] { background: rgba(var(--accent-rgb), 0.12); border-color: rgba(var(--accent-rgb), 0.26); }
+    .status[data-state="speaking"] .status-dot { background: var(--accent); box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0.15); }
+
+    .toggle-btn { color: var(--on-accent, #24101b); background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 16px 36px rgba(var(--accent-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .toggle-btn:hover { box-shadow: 0 20px 42px rgba(var(--accent-rgb), 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.42); }
+    .toggle-btn.active { color: var(--on-accent, #fff); background: linear-gradient(135deg, var(--accent-strong), var(--accent) 55%, var(--accent-2)); box-shadow: 0 16px 38px rgba(var(--accent-rgb), 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.30); }
+
+    #mic-select { background: var(--input-bg); color: var(--text); color-scheme: inherit; }
+    #mic-select:hover { background: var(--input-bg-hover); }
+    #mic-select:focus { border-color: var(--accent-border, rgba(255, 134, 178, 0.45)); }
+    #mic-select option { background: var(--option-bg); color: var(--text); }
+
+    .hint.error, #loading-text.error { color: var(--error-text); }
+    .chat-header { color: var(--header-text); }
+    .chat-dot { background: var(--dot-bg); }
+    .messages { scrollbar-color: var(--scroll-thumb) transparent; }
+    .messages::-webkit-scrollbar-thumb { background: var(--scroll-thumb); }
+    .empty-mark { background: var(--input-bg); color: var(--accent); }
+
+    .msg { font-size: var(--chat-font, 14px); }
+    .msg.maki { background: rgba(var(--maki-bubble-rgb), calc(var(--maki-bubble-base) * var(--bubble-alpha, 1))); border: 1px solid var(--maki-bubble-border); }
+    .msg.user { color: var(--on-accent, #fff); background: linear-gradient(135deg, rgba(var(--accent-rgb), calc(0.94 * var(--bubble-alpha, 1))), rgba(var(--accent2-rgb), calc(0.90 * var(--bubble-alpha, 1)))); box-shadow: 0 10px 24px rgba(var(--accent-rgb), 0.20); }
+    .msg.error { align-self: flex-start; color: var(--error-text); background: rgba(255, 90, 120, 0.12); border: 1px solid rgba(255, 90, 120, 0.28); border-bottom-left-radius: 6px; font-size: 12.5px; }
+    .msg.typing span { background: var(--typing-dot); }
+    .composer { background: var(--chat-footer); }
+    #text-input { background: var(--input-bg); color: var(--text); }
+    #text-input:focus { border-color: var(--accent-border, rgba(255, 134, 178, 0.45)); background: var(--input-bg-hover); }
+    #send-btn { color: var(--on-accent, #24101b); background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.22); }
+    #loading-screen { background: var(--loader-bg); }
+    .loader-ring { border-color: var(--loader-track); border-top-color: var(--accent); }
+    .chat-panel.panel-hidden { display: none; }
+
+    .settings-panel {
+      right: 28px;
+      top: 28px;
+      bottom: 28px;
+      width: 360px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel-strong);
+      -webkit-backdrop-filter: blur(38px) saturate(160%);
+      backdrop-filter: blur(38px) saturate(160%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(22px) scale(0.98);
+      transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.2s;
+    }
+    .settings-panel.open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0) scale(1); }
+
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--stroke-soft);
+    }
+    .settings-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .settings-head p { margin: 3px 0 0; font-size: 11.5px; color: var(--muted); }
+    .settings-close { width: 32px; height: 32px; flex: 0 0 32px; margin-left: 0; border-radius: 10px; font-size: 17px; line-height: 1; }
+
+    .settings-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+    .settings-body::-webkit-scrollbar { width: 6px; }
+    .settings-body::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 99px; }
+
+    .settings-section { display: flex; flex-direction: column; gap: 10px; }
+    .settings-section + .settings-section { border-top: 1px solid var(--stroke-soft); padding-top: 15px; }
+    .settings-title { margin: 0; font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint); }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .theme-option {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke-soft);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .theme-option:hover { background: var(--input-bg-hover); transform: translateY(-1px); }
+    .theme-option.active { border-color: var(--accent-border, rgba(255, 134, 178, 0.45)); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.16); }
+    .theme-swatch { display: block; width: 100%; height: 26px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .theme-swatch.dark { background: linear-gradient(135deg, #241733, #0b0912 58%, #ff86b2); }
+    .theme-swatch.light { background: linear-gradient(135deg, #ffffff, #ece6f7 58%, #e85d8f); }
+    .theme-swatch.sakura { background: linear-gradient(135deg, #57243f, #170d14 58%, #ff9ec5); }
+    .theme-swatch.midnight { background: linear-gradient(135deg, #1a2b60, #060a16 58%, #8fb2ff); }
+    .theme-swatch.ocean { background: linear-gradient(135deg, #0e4b55, #05161a 58%, #4fd6c8); }
+    .theme-swatch.lavender { background: linear-gradient(135deg, #3a2c6b, #110d20 58%, #c59bff); }
+    .theme-option span:last-child { padding: 0 2px 2px; text-align: left; }
+
+    .swatch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .accent-swatch {
+      width: 25px;
+      height: 25px;
+      padding: 0;
+      border-radius: 50%;
+      border: 0;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .accent-swatch:hover { transform: scale(1.1); }
+    .accent-swatch.active { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 2px var(--panel-strong), 0 0 0 4px var(--accent); }
+
+    .color-field { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    input[type="color"].color-input {
+      width: 34px;
+      height: 27px;
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--stroke);
+      background: var(--input-bg);
+      cursor: pointer;
+    }
+    input[type="color"].color-input::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"].color-input::-webkit-color-swatch { border: 0; border-radius: 6px; }
+
+    .settings-row { display: flex; flex-direction: column; gap: 7px; }
+    .settings-row[hidden] { display: none; }
+    .settings-row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 500; color: var(--text); }
+    .range-value { font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    input[type="range"].range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      margin: 6px 0;
+      border-radius: 99px;
+      background: var(--stroke);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.30), 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+      cursor: pointer;
+    }
+    input[type="range"].range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.30);
+      cursor: pointer;
+    }
+
+    .settings-select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 10px 36px 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke-soft);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      color-scheme: inherit;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .settings-select:hover { background: var(--input-bg-hover); }
+    .settings-select:focus { border-color: var(--accent-border, rgba(255, 134, 178, 0.45)); }
+    .settings-select option { background: var(--option-bg); color: var(--text); }
+
+    .image-row { display: flex; align-items: center; gap: 8px; }
+    .file-btn, .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--stroke-soft);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .file-btn:hover, .mini-btn:hover { background: var(--input-bg-hover); border-color: var(--accent-border, rgba(255, 134, 178, 0.45)); }
+    .mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .file-name { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; font-weight: 500; color: var(--text); cursor: pointer; }
+    .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex: 0 0 42px; }
+    .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .switch-track { position: absolute; inset: 0; border-radius: 99px; background: var(--stroke); border: 1px solid var(--stroke-soft); transition: background 0.2s ease; }
+    .switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28); transition: transform 0.2s ease; }
+    .switch input:checked + .switch-track { background: var(--accent); }
+    .switch input:checked + .switch-track::after { transform: translateX(18px); }
+    .switch input:focus-visible + .switch-track { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2); }
+
+    .settings-footer { padding: 12px 20px 16px; border-top: 1px solid var(--stroke-soft); display: flex; flex-direction: column; gap: 9px; }
+    .reset-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 13px;
+      border: 1px solid var(--stroke);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+    .reset-btn:hover { background: var(--input-bg-hover); border-color: var(--accent-border, rgba(255, 134, 178, 0.45)); transform: translateY(-1px); }
+    .reset-btn:active { transform: scale(0.99); }
+    .settings-note { margin: 0; min-height: 15px; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+    .settings-note.error { color: var(--error-text); }
+
+    @media (max-width: 1100px) {
+      .settings-panel { right: 18px; width: 340px; top: 18px; bottom: 18px; }
+    }
+    @media (max-width: 860px) {
+      .settings-panel { left: 14px; right: 14px; top: 14px; bottom: 14px; width: auto; }
+    }
+
+    #subtitle { display: none; }
+
+    @media (max-width: 899.98px) {
+      .chat-panel,
+      .settings-panel { display: none !important; }
+
+      .profile-panel {
+        left: 50%;
+        right: auto;
+        top: auto;
+        bottom: max(22px, env(safe-area-inset-bottom));
+        width: min(240px, 64vw);
+        padding: 0;
+        gap: 0;
+        border: 0;
+        border-radius: 18px;
+        background: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        transform: translateX(-50%);
+        animation: none;
+        z-index: 10;
+      }
+      .profile-panel > .profile-head,
+      .profile-panel > .status,
+      .profile-panel > .mic-field,
+      .profile-panel > .hint { display: none !important; }
+
+      .profile-panel .toggle-btn {
+        height: 52px;
+        border-radius: 18px;
+        font-size: 16px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(var(--accent-rgb), 0.32);
+      }
+      .profile-panel .toggle-btn:hover { transform: none; }
+
+      #subtitle {
+        position: fixed;
+        left: 50%;
+        bottom: calc(max(22px, env(safe-area-inset-bottom)) + 74px);
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        width: min(88vw, 660px);
+        color: #fff;
+        font-size: clamp(17px, 4.3vw, 24px);
+        font-weight: 600;
+        line-height: 1.36;
+        letter-spacing: 0.005em;
+        text-align: center;
+        overflow-wrap: anywhere;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.88), 0 0 24px rgba(0, 0, 0, 0.68), 0 0 2px rgba(0, 0, 0, 0.95);
+        opacity: 0;
+        transform: translateX(-50%) translateY(6px);
+        transition: opacity 0.45s ease, transform 0.45s ease;
+        pointer-events: none;
+        z-index: 9;
+      }
+      #subtitle.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+      }
     }
   </style>
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/",
-        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.4.1/lib/three-vrm.module.min.js"
+        "three": "/vendor/three/three.module.min.js",
+        "three/addons/": "/vendor/three/addons/",
+        "@pixiv/three-vrm": "/vendor/three-vrm/three-vrm.module.min.js"
       }
     }
   </script>
 </head>
 <body>
-  <div id="start">Loading...</div>
-  <audio id="voice"></audio>
+  <div id="backdrop">
+    <div id="bg-layer"></div>
+    <div id="bg-dim"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+  </div>
+  <div id="avatar-stage"></div>
+
+  <aside class="panel profile-panel">
+    <div class="profile-head">
+      <div class="monogram">M</div>
+      <div>
+        <h1>Maki</h1>
+        <span class="role">Tsundere</span>
+      </div>
+      <button id="settings-btn" class="icon-btn" type="button" aria-label="Customize Maki" aria-controls="settings-panel" aria-expanded="false" title="Customize">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="status" class="status" data-state="idle">
+      <span class="status-dot"></span>
+      <span id="status-label">Idle</span>
+    </div>
+    <button id="toggle-btn" class="toggle-btn" type="button">
+      <span class="btn-icon" aria-hidden="true"></span>
+      <span id="toggle-label">Start</span>
+    </button>
+    <label class="mic-field">
+      <span class="field-label">Microphone</span>
+      <span class="select-shell">
+        <select id="mic-select"></select>
+      </span>
+    </label>
+    <p id="hint" class="hint">Tap Start, then just talk to her.</p>
+  </aside>
+
+  <aside class="panel chat-panel">
+    <div class="chat-header">
+      <span>Conversation</span>
+      <span class="chat-dot"></span>
+    </div>
+    <div id="messages" class="messages">
+      <div class="empty-state" id="empty-state">
+        <span class="empty-mark">...</span>
+        <p>Say something to Maki.</p>
+      </div>
+    </div>
+    <form id="composer" class="composer" autocomplete="off">
+      <input id="text-input" type="text" placeholder="Type a message..." autocomplete="off" />
+      <button id="send-btn" type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"></path>
+          <path d="M13 6l6 6-6 6"></path>
+        </svg>
+      </button>
+    </form>
+  </aside>
+
+  <aside id="settings-panel" class="panel settings-panel" aria-label="Customize Maki" aria-hidden="true">
+    <div class="settings-head">
+      <div>
+        <h2>Customize</h2>
+        <p>Make Maki feel like yours.</p>
+      </div>
+      <button id="settings-close" class="icon-btn settings-close" type="button" aria-label="Close settings" title="Close">×</button>
+    </div>
+    <div class="settings-body">
+      <section class="settings-section">
+        <h3 class="settings-title">Theme</h3>
+        <div class="theme-grid" id="theme-grid">
+          <button class="theme-option" type="button" data-theme="dark"><span class="theme-swatch dark"></span><span>Dark</span></button>
+          <button class="theme-option" type="button" data-theme="light"><span class="theme-swatch light"></span><span>Light</span></button>
+          <button class="theme-option" type="button" data-theme="sakura"><span class="theme-swatch sakura"></span><span>Sakura</span></button>
+          <button class="theme-option" type="button" data-theme="midnight"><span class="theme-swatch midnight"></span><span>Midnight</span></button>
+          <button class="theme-option" type="button" data-theme="ocean"><span class="theme-swatch ocean"></span><span>Ocean</span></button>
+          <button class="theme-option" type="button" data-theme="lavender"><span class="theme-swatch lavender"></span><span>Lavender</span></button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-title">Accent color</h3>
+        <div class="swatch-row" id="accent-swatches">
+          <button class="accent-swatch" type="button" data-accent="#ff86b2" style="background:#ff86b2" aria-label="Pink"></button>
+          <button class="accent-swatch" type="button" data-accent="#b992ff" style="background:#b992ff" aria-label="Violet"></button>
+          <button class="accent-swatch" type="button" data-accent="#6fb6ff" style="background:#6fb6ff" aria-label="Blue"></button>
+          <button class="accent-swatch" type="button" data-accent="#4fd6c8" style="background:#4fd6c8" aria-label="Teal"></button>
+          <button class="accent-swatch" type="button" data-accent="#ffb86b" style="background:#ffb86b" aria-label="Amber"></button>
+          <button class="accent-swatch" type="button" data-accent="#ff6b6b" style="background:#ff6b6b" aria-label="Coral"></button>
+          <button class="accent-swatch" type="button" data-accent="#7ddc80" style="background:#7ddc80" aria-label="Green"></button>
+          <label class="color-field" title="Custom accent">
+            <input id="accent-picker" class="color-input" type="color" value="#ff86b2" aria-label="Custom accent color">
+            <span>Custom</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-title">Background</h3>
+        <div class="settings-row">
+          <span class="select-shell">
+            <select id="bg-mode" class="settings-select" aria-label="Background type">
+              <option value="gradient">Gradient</option>
+              <option value="solid">Solid color</option>
+              <option value="image">My own image</option>
+            </select>
+          </span>
+        </div>
+        <div class="settings-row" id="bg-gradient-row">
+          <div class="settings-row-head"><span>Gradient</span></div>
+          <span class="select-shell">
+            <select id="bg-gradient" class="settings-select" aria-label="Gradient preset">
+              <option value="aurora">Aurora</option>
+              <option value="pearl">Pearl</option>
+              <option value="sakura">Sakura</option>
+              <option value="midnight">Midnight</option>
+              <option value="ocean">Ocean</option>
+              <option value="lavender">Lavender</option>
+              <option value="ember">Ember</option>
+            </select>
+          </span>
+        </div>
+        <div class="settings-row" id="bg-solid-row" hidden>
+          <div class="settings-row-head"><span>Color</span></div>
+          <label class="color-field">
+            <input id="bg-solid" class="color-input" type="color" value="#0b0912" aria-label="Background color">
+            <span>Pick a color</span>
+          </label>
+        </div>
+        <div class="settings-row" id="bg-image-row" hidden>
+          <div class="image-row">
+            <label class="file-btn" for="bg-image">Choose image</label>
+            <input id="bg-image" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <button id="bg-image-clear" class="mini-btn" type="button">Remove</button>
+          </div>
+          <span id="bg-image-name" class="file-name">No image chosen</span>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Blur</span><span id="bg-blur-value" class="range-value">0px</span></div>
+          <input id="bg-blur" class="range" type="range" min="0" max="24" step="1" value="0">
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Dim</span><span id="bg-dim-value" class="range-value">0%</span></div>
+          <input id="bg-dim" class="range" type="range" min="0" max="80" step="1" value="0">
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-title">Avatar</h3>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Zoom</span><span id="avatar-zoom-value" class="range-value">100%</span></div>
+          <input id="avatar-zoom" class="range" type="range" min="70" max="170" step="1" value="100">
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Up / down position</span><span id="avatar-y-value" class="range-value">0</span></div>
+          <input id="avatar-y" class="range" type="range" min="-100" max="100" step="1" value="0">
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Light brightness</span><span id="avatar-brightness-value" class="range-value">100%</span></div>
+          <input id="avatar-brightness" class="range" type="range" min="40" max="160" step="1" value="100">
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-title">Chat</h3>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Text size</span><span id="chat-font-value" class="range-value">14px</span></div>
+          <input id="chat-font" class="range" type="range" min="12" max="18" step="1" value="14">
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Bubble transparency</span><span id="bubble-opacity-value" class="range-value">100%</span></div>
+          <input id="bubble-opacity" class="range" type="range" min="0" max="100" step="1" value="100">
+        </div>
+        <label class="switch-row">
+          <span>Show chat panel</span>
+          <span class="switch">
+            <input id="show-chat" type="checkbox" checked>
+            <span class="switch-track"></span>
+          </span>
+        </label>
+      </section>
+
+      <section class="settings-section">
+        <h3 class="settings-title">Voice</h3>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Volume</span><span id="voice-volume-value" class="range-value">100%</span></div>
+          <input id="voice-volume" class="range" type="range" min="0" max="100" step="1" value="100">
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-head"><span>Speaking speed</span><span id="voice-speed-value" class="range-value">100%</span></div>
+          <input id="voice-speed" class="range" type="range" min="70" max="150" step="1" value="100">
+        </div>
+      </section>
+    </div>
+    <div class="settings-footer">
+      <p id="settings-note" class="settings-note" aria-live="polite"></p>
+      <button id="reset-settings" class="reset-btn" type="button">Reset to default</button>
+    </div>
+  </aside>
+
+  <div id="subtitle" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="loading-screen">
+    <div class="loader-ring"></div>
+    <p id="loading-text">Waking Maki up...</p>
+  </div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -32,56 +1359,180 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 
-    // ── Scene: white background ──
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(devicePixelRatio);
-    renderer.setSize(innerWidth, innerHeight);
-    document.body.appendChild(renderer.domElement);
+    const $ = (id) => document.getElementById(id);
+    const loadingScreen = $('loading-screen');
+    const loadingText = $('loading-text');
+    const subtitleEl = $('subtitle');
+    const statusEl = $('status');
+    const statusLabel = $('status-label');
+    const toggleBtn = $('toggle-btn');
+    const toggleLabel = $('toggle-label');
+    const micSelect = $('mic-select');
+    const hintEl = $('hint');
+    const messagesEl = $('messages');
+    const emptyState = $('empty-state');
+    const composer = $('composer');
+    const textInput = $('text-input');
+    const sendBtn = $('send-btn');
+    const chatPanel = document.querySelector('.chat-panel');
+    const backdropEl = $('backdrop');
+    const bgLayer = $('bg-layer');
+    const bgDim = $('bg-dim');
+    const settingsBtn = $('settings-btn');
+    const settingsPanel = $('settings-panel');
+    const settingsClose = $('settings-close');
+    const settingsNote = $('settings-note');
+    const bgModeSelect = $('bg-mode');
+    const bgGradientSelect = $('bg-gradient');
+    const bgGradientRow = $('bg-gradient-row');
+    const bgSolidRow = $('bg-solid-row');
+    const bgSolidInput = $('bg-solid');
+    const bgImageRow = $('bg-image-row');
+    const bgImageInput = $('bg-image');
+    const bgImageName = $('bg-image-name');
+    const bgImageClear = $('bg-image-clear');
+    const accentPicker = $('accent-picker');
+    const showChatInput = $('show-chat');
+    const resetSettingsBtn = $('reset-settings');
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xffffff);
-    const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 20);
-    const light = new THREE.DirectionalLight(0xffffff, Math.PI);
-    light.position.set(1, 1, 1);
-    scene.add(light);
+    let appReady = false;
 
-    addEventListener('resize', () => {
-      camera.aspect = innerWidth / innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
+    function showFatal(message) {
+      loadingScreen.classList.remove('hidden');
+      loadingScreen.classList.add('error');
+      loadingText.classList.add('error');
+      loadingText.textContent = message;
+    }
+
+    addEventListener('error', (e) => {
+      if (!appReady) showFatal('Maki could not start: ' + (e.message || 'script error'));
+    });
+    addEventListener('unhandledrejection', (e) => {
+      if (!appReady) showFatal('Maki could not start: ' + (e.reason?.message || e.reason));
     });
 
-    // ── Load her ──
-    const loader = new GLTFLoader();
-    loader.register((parser) => new VRMLoaderPlugin(parser));
-    const vrm = (await loader.loadAsync('avatar.vrm')).userData.vrm;  // set vrm_model in character_config.yaml
-    VRMUtils.rotateVRM0(vrm);  // older VRM 0.x models face away without this
-    scene.add(vrm.scene);
+    const LABELS = { idle: 'Idle', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking' };
+    let status = 'idle';
+    let conversationOn = false;
+    let turnBusy = false;
+    let token = 0;
+    let turnController = null;
+    let hintErrorAt = 0;
+    let emotionTimer = null;
 
-    // Arms down. VRM 0.x models are mirrored on this axis, so the angle flips.
-    const arm = vrm.meta.metaVersion === '0' ? -1.3 : 1.3;
-    vrm.humanoid.getNormalizedBoneNode('leftUpperArm').rotation.z = -arm;
-    vrm.humanoid.getNormalizedBoneNode('rightUpperArm').rotation.z = arm;
+    function setHint(message, isError = false) {
+      hintEl.textContent = message;
+      hintEl.classList.toggle('error', isError);
+      hintErrorAt = isError ? performance.now() : 0;
+    }
 
-    // ── Camera: framed by her head height, so short and tall models look the same.
-    //    Drag to rotate, right-drag to move her, scroll to zoom. She glides a little after you let go. ──
-    const headY = vrm.humanoid.getNormalizedBoneNode('head').getWorldPosition(new THREE.Vector3()).y;
-    camera.position.set(0, headY * 0.94, headY * 1.37);
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, headY * 0.9, 0);
-    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
-    controls.minDistance = 0.5;
-    controls.maxDistance = 5;
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.08;  // lower = longer glide
+    function defaultHint() {
+      if (status === 'listening') return 'Listening... speak naturally, then pause.';
+      if (status === 'thinking') return 'Maki is thinking...';
+      if (status === 'speaking') return 'Maki is speaking...';
+      return 'Tap Start, then just talk to her.';
+    }
 
-    // ── Lip sync: her mouth opens with the loudness of her voice ──
-    const voice = document.getElementById('voice');
+    function refreshHint(force = false) {
+      if (!force && hintErrorAt && performance.now() - hintErrorAt < 4500) return;
+      setHint(defaultHint());
+    }
+
+    function setStatus(next) {
+      status = next;
+      statusEl.dataset.state = next;
+      statusLabel.textContent = LABELS[next];
+      refreshHint();
+    }
+
+    function updateControls() {
+      const active = conversationOn || turnBusy;
+      toggleBtn.classList.toggle('active', active);
+      toggleLabel.textContent = active ? 'Stop' : 'Start';
+      textInput.disabled = turnBusy;
+      sendBtn.disabled = turnBusy;
+    }
+
+    function addMessage(role, text) {
+      if (emptyState) emptyState.remove();
+      const el = document.createElement('div');
+      el.className = `msg ${role}`;
+      el.textContent = text;
+      messagesEl.appendChild(el);
+      messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+    }
+
+    let typingEl = null;
+    function showTyping() {
+      if (typingEl) return;
+      if (emptyState) emptyState.remove();
+      typingEl = document.createElement('div');
+      typingEl.className = 'msg maki typing';
+      typingEl.innerHTML = '<span></span><span></span><span></span>';
+      messagesEl.appendChild(typingEl);
+      messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+    }
+    function hideTyping() {
+      if (!typingEl) return;
+      typingEl.remove();
+      typingEl = null;
+    }
+
     const audioCtx = new AudioContext();
     const analyser = audioCtx.createAnalyser();
-    audioCtx.createMediaElementSource(voice).connect(analyser);
-    analyser.connect(audioCtx.destination);
+    analyser.fftSize = 1024;
+    analyser.smoothingTimeConstant = 0.35;
+    const volumeGain = audioCtx.createGain();
+    volumeGain.gain.value = 1;
+    analyser.connect(volumeGain);
+    volumeGain.connect(audioCtx.destination);
+
+    function unlockAudio() {
+      if (audioCtx.state !== 'running') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    async function ensureAudioContext() {
+      if (audioCtx.state !== 'running') {
+        try {
+          await Promise.race([
+            audioCtx.resume().catch(() => {}),
+            new Promise((resolve) => setTimeout(resolve, 700)),
+          ]);
+        } catch {}
+      }
+      if (audioCtx.state !== 'running') {
+        throw new Error('Browser blocked audio. Click Start or Send again to enable sound.');
+      }
+    }
+
     const samples = new Float32Array(analyser.fftSize);
+    let speaking = false;
+    let mouth = 0;
+    let loudest = 0.05;
+    let currentSource = null;
+    let currentPlayResolve = null;
+    let subtitleFadeTimer = null;
+
+    function showSubtitle(text) {
+      if (!subtitleEl) return;
+      clearTimeout(subtitleFadeTimer);
+      subtitleEl.textContent = text;
+      subtitleEl.classList.add('visible');
+    }
+
+    function fadeSubtitle(delay = 160) {
+      if (!subtitleEl) return;
+      clearTimeout(subtitleFadeTimer);
+      subtitleFadeTimer = setTimeout(() => subtitleEl.classList.remove('visible'), delay);
+    }
+
+    function clearSubtitle() {
+      if (!subtitleEl) return;
+      clearTimeout(subtitleFadeTimer);
+      subtitleEl.classList.remove('visible');
+    }
 
     function loudness() {
       analyser.getFloatTimeDomainData(samples);
@@ -90,41 +1541,1139 @@
       return Math.sqrt(sum / samples.length);
     }
 
-    // ── Ask Python for her next line, tell it when she is done ──
-    voice.onended = voice.onerror = () => fetch('/done', { method: 'POST' });
-
-    async function checkForVoice() {
-      try {
-        const { audio } = await (await fetch('/next')).json();
-        if (audio) {
-          voice.src = audio;
-          await voice.play();
-        }
-      } catch { /* Python is not running; keep asking */ }
+    function stopCurrentAudio() {
+      const src = currentSource;
+      const finish = currentPlayResolve;
+      currentSource = null;
+      currentPlayResolve = null;
+      if (src) {
+        src.onended = null;
+        try { src.stop(); } catch {}
+        try { src.disconnect(); } catch {}
+      }
+      speaking = false;
+      if (finish) finish();
     }
 
-    // Browsers only allow sound after a click, so wait for one.
-    const start = document.getElementById('start');
-    start.textContent = 'Click to start';
-    start.onclick = () => {
-      start.remove();
-      audioCtx.resume();
-      setInterval(checkForVoice, 250);
+    async function playBuffer(buffer, myToken, subtitleText = '') {
+      if (myToken !== token || !buffer) return;
+      await ensureAudioContext();
+      if (myToken !== token) return;
+      await new Promise((resolve, reject) => {
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(analyser);
+        let settled = false;
+        const cleanup = () => {
+          if (currentSource === src) {
+            currentSource = null;
+            currentPlayResolve = null;
+          }
+          try { src.disconnect(); } catch {}
+        };
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          fadeSubtitle();
+          resolve();
+        };
+        const fail = (err) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          fadeSubtitle(0);
+          reject(new Error('Playback failed: ' + (err?.message || err)));
+        };
+        currentSource = src;
+        currentPlayResolve = finish;
+        src.onended = finish;
+        try {
+          if (subtitleText) showSubtitle(subtitleText);
+          src.start();
+        } catch (err) {
+          fail(err);
+        }
+      });
+    }
+
+    async function fetchAudio(text, signal) {
+      let res;
+      try {
+        res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, speed: settings.speed }),
+          signal,
+        });
+      } catch (err) {
+        if (err?.name === 'AbortError') throw err;
+        throw new Error('Voice request failed: ' + (err?.message || err));
+      }
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const body = await res.json();
+          if (body?.error) detail = String(body.error);
+        } catch {}
+        throw new Error('Voice generation failed' + (detail ? ': ' + detail : ` (${res.status})`));
+      }
+      const data = await res.arrayBuffer();
+      try {
+        return await audioCtx.decodeAudioData(data);
+      } catch {
+        throw new Error('Voice audio could not be decoded.');
+      }
+    }
+
+    async function speakSentences(sentences, myToken, signal) {
+      if (!sentences.length) return;
+      speaking = true;
+      loudest = 0.05;
+      let nextPromise = fetchAudio(sentences[0], signal);
+      try {
+        for (let i = 0; i < sentences.length; i += 1) {
+          const currentPromise = nextPromise;
+          nextPromise = null;
+          const buffer = await currentPromise;
+          if (myToken !== token || signal.aborted) return;
+          if (i + 1 < sentences.length) {
+            nextPromise = fetchAudio(sentences[i + 1], signal).catch((err) => {
+              if (err?.name === 'AbortError' || myToken !== token) return null;
+              return { audioError: err };
+            });
+          }
+          if (buffer?.audioError) throw buffer.audioError;
+          if (buffer) {
+            await playBuffer(buffer, myToken, sentences[i]);
+          }
+          if (myToken !== token || signal.aborted) return;
+        }
+      } finally {
+        if (myToken === token) speaking = false;
+      }
+    }
+
+    function abortTurn() {
+      token += 1;
+      if (turnController) {
+        try { turnController.abort(); } catch {}
+        turnController = null;
+      }
+      stopCurrentAudio();
+      clearSubtitle();
+      hideTyping();
+    }
+
+    let micStream = null;
+    let micSource = null;
+    let micProcessor = null;
+    let micSilent = null;
+    let selectedMicId = '';
+    let micDevices = [];
+
+    const vad = {
+      inSpeech: false,
+      noiseFloor: 0.005,
+      preroll: [],
+      utterance: [],
+      speechStart: 0,
+      lastLoud: 0,
+      lastLoudIndex: 0,
+      blockDur: 0.043,
+      lastSpeechDuration: 0,
+    };
+    let listenReadyAt = 0;
+
+    function resetVad() {
+      vad.inSpeech = false;
+      vad.noiseFloor = 0.005;
+      vad.preroll = [];
+      vad.utterance = [];
+      vad.speechStart = 0;
+      vad.lastLoud = 0;
+      vad.lastLoudIndex = 0;
+      vad.lastSpeechDuration = 0;
+    }
+
+    async function refreshMics(allowPrompt = false) {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      let devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+      if (allowPrompt && devices.length && devices.every((d) => !d.label)) {
+        try {
+          const probe = await navigator.mediaDevices.getUserMedia({ audio: true });
+          probe.getTracks().forEach((t) => t.stop());
+          devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+        } catch {}
+      }
+      micDevices = devices;
+      if (!selectedMicId && micDevices.length) {
+        const saved = localStorage.getItem('makiMic');
+        if (saved && micDevices.some((d) => d.deviceId === saved)) selectedMicId = saved;
+        else selectedMicId = micDevices[0].deviceId;
+      }
+      if (selectedMicId && !micDevices.some((d) => d.deviceId === selectedMicId)) {
+        selectedMicId = micDevices[0]?.deviceId || '';
+      }
+      micSelect.innerHTML = '';
+      if (!micDevices.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No microphones found';
+        micSelect.appendChild(opt);
+        return;
+      }
+      micDevices.forEach((d, i) => {
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        opt.textContent = d.label || `Microphone ${i + 1}`;
+        if (d.deviceId === selectedMicId) opt.selected = true;
+        micSelect.appendChild(opt);
+      });
+    }
+
+    async function openMic() {
+      if (micStream) return;
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('Microphone access is not available in this browser.');
+      }
+      await ensureAudioContext();
+      await refreshMics(true);
+      const chosen = selectedMicId || micSelect.value;
+      const base = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 };
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: chosen && chosen !== 'default' ? { ...base, deviceId: { exact: chosen } } : base,
+        });
+      } catch (err) {
+        if (chosen && chosen !== 'default') {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: base });
+          selectedMicId = '';
+          refreshMics(false);
+        } else {
+          throw err;
+        }
+      }
+      micStream = stream;
+      micSource = audioCtx.createMediaStreamSource(micStream);
+      micProcessor = audioCtx.createScriptProcessor(2048, 1, 1);
+      micSilent = audioCtx.createGain();
+      micSilent.gain.value = 0;
+      micSource.connect(micProcessor);
+      micProcessor.connect(micSilent);
+      micSilent.connect(audioCtx.destination);
+      vad.blockDur = 2048 / audioCtx.sampleRate;
+      micProcessor.onaudioprocess = onMicAudio;
+      resetVad();
+    }
+
+    function closeMic() {
+      if (micProcessor) {
+        micProcessor.onaudioprocess = null;
+        try { micProcessor.disconnect(); } catch {}
+        micProcessor = null;
+      }
+      if (micSource) { try { micSource.disconnect(); } catch {} micSource = null; }
+      if (micSilent) { try { micSilent.disconnect(); } catch {} micSilent = null; }
+      if (micStream) {
+        micStream.getTracks().forEach((t) => { try { t.stop(); } catch {} });
+        micStream = null;
+      }
+    }
+
+    function onMicAudio(event) {
+      if (!conversationOn || status !== 'listening' || turnBusy) return;
+      const now = performance.now();
+      if (now < listenReadyAt) { vad.preroll = []; return; }
+      const input = event.inputBuffer.getChannelData(0);
+      const block = new Float32Array(input);
+      let sum = 0;
+      for (let i = 0; i < block.length; i += 1) sum += block[i] * block[i];
+      const rms = Math.sqrt(sum / block.length);
+
+      if (!vad.inSpeech) {
+        if (rms < 0.04) vad.noiseFloor = Math.max(0.001, Math.min(0.03, vad.noiseFloor * 0.94 + rms * 0.06));
+        const startThreshold = Math.max(0.012, Math.min(0.045, vad.noiseFloor * 2.5 + 0.005));
+        if (rms > startThreshold) {
+          vad.inSpeech = true;
+          vad.utterance = [...vad.preroll, block];
+          vad.preroll = [];
+          vad.speechStart = now;
+          vad.lastLoud = now;
+          vad.lastLoudIndex = vad.utterance.length - 1;
+        } else {
+          vad.preroll.push(block);
+          const maxPreroll = Math.max(2, Math.ceil(0.45 / vad.blockDur));
+          while (vad.preroll.length > maxPreroll) vad.preroll.shift();
+        }
+        return;
+      }
+
+      vad.utterance.push(block);
+      const release = Math.max(0.007, Math.min(0.025, vad.noiseFloor * 1.8 + 0.003));
+      if (rms > release) {
+        vad.lastLoud = now;
+        vad.lastLoudIndex = vad.utterance.length - 1;
+      }
+      const speechMs = now - vad.speechStart;
+      const silenceMs = now - vad.lastLoud;
+      const totalMs = vad.utterance.length * vad.blockDur * 1000;
+      if ((speechMs > 300 && silenceMs > 750) || totalMs > 14000) {
+        finalizeUtterance();
+      }
+    }
+
+    function finalizeUtterance() {
+      if (!vad.inSpeech) return;
+      const activeSpeechMs = vad.lastLoud - vad.speechStart;
+      const extraBlocks = Math.ceil(0.18 / vad.blockDur);
+      const end = Math.min(vad.utterance.length, vad.lastLoudIndex + 1 + extraBlocks);
+      const blocks = vad.utterance.slice(0, Math.max(1, end));
+      vad.inSpeech = false;
+      vad.utterance = [];
+      vad.preroll = [];
+      if (activeSpeechMs < 180) return;
+      let total = 0;
+      for (const b of blocks) total += b.length;
+      if (total < audioCtx.sampleRate * 0.2) return;
+      const merged = new Float32Array(total);
+      let offset = 0;
+      for (const b of blocks) { merged.set(b, offset); offset += b.length; }
+      runTurn({ audio: merged, sampleRate: audioCtx.sampleRate });
+    }
+
+    function downsample(input, inRate, outRate = 16000) {
+      if (inRate === outRate) return input;
+      const ratio = inRate / outRate;
+      const length = Math.max(1, Math.round(input.length / ratio));
+      const out = new Float32Array(length);
+      for (let i = 0; i < length; i += 1) {
+        const pos = i * ratio;
+        const i0 = Math.floor(pos);
+        const frac = pos - i0;
+        const a = input[i0] || 0;
+        const b = input[i0 + 1] ?? a;
+        out[i] = a * (1 - frac) + b * frac;
+      }
+      return out;
+    }
+
+    function encodeWav(input, sampleRate) {
+      const buffer = new ArrayBuffer(44 + input.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i += 1) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + input.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, input.length * 2, true);
+      let offset = 44;
+      for (let i = 0; i < input.length; i += 1) {
+        const s = Math.max(-1, Math.min(1, input[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+    async function runTurn(input) {
+      if (turnBusy) return;
+      turnBusy = true;
+      const myToken = ++token;
+      turnController = new AbortController();
+      const signal = turnController.signal;
+      clearSubtitle();
+      resetVad();
+      setStatus('thinking');
+      updateControls();
+      try {
+        await ensureAudioContext();
+        let userText = input.text;
+        if (input.audio) {
+          const wav = encodeWav(downsample(input.audio, input.sampleRate), 16000);
+          const resT = await fetch('/api/transcribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/octet-stream' },
+            body: wav,
+            signal,
+          });
+          if (!resT.ok) throw new Error('Could not transcribe audio');
+          const dataT = await resT.json();
+          if (myToken !== token) return;
+          userText = (dataT.text || '').trim();
+          if (!userText) return;
+          addMessage('user', userText);
+        } else {
+          addMessage('user', userText);
+        }
+
+        showTyping();
+        const res = await fetch('/api/reply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: userText }),
+          signal,
+        });
+        if (!res.ok) throw new Error('Maki could not answer');
+        const data = await res.json();
+        if (myToken !== token) return;
+
+        hideTyping();
+        addMessage('maki', data.reply);
+        setEmotion(data.emotion);
+        setStatus('speaking');
+        await nextPaint();
+
+        const sentences = Array.isArray(data.sentences) && data.sentences.length
+          ? data.sentences : [data.reply];
+        await speakSentences(sentences, myToken, signal);
+      } catch (e) {
+        if (myToken === token && e?.name !== 'AbortError') {
+          hideTyping();
+          console.error(e);
+          const message = e?.message || 'Something went wrong.';
+          const isPlayback = /^(Voice|Playback|Browser blocked)/i.test(message);
+          if (isPlayback) addMessage('error', message);
+          setHint(isPlayback ? message : `${message.replace(/[.\s]+$/, '')}. Please try again.`, true);
+        }
+      } finally {
+        if (myToken === token) {
+          hideTyping();
+          turnBusy = false;
+          if (conversationOn) {
+            beginListening();
+          } else {
+            setStatus('idle');
+          }
+          updateControls();
+          scheduleEmotionReset();
+        }
+      }
+    }
+
+    async function startConversation() {
+      conversationOn = true;
+      updateControls();
+      setHint('Opening microphone...');
+      try {
+        await ensureAudioContext();
+        await openMic();
+        if (!conversationOn) return;
+        beginListening(true);
+      } catch (e) {
+        conversationOn = false;
+        closeMic();
+        setStatus('idle');
+        updateControls();
+        const name = e?.name || '';
+        const message = name === 'NotAllowedError'
+          ? 'Microphone access was blocked. Allow it in Chrome and press Start again.'
+          : (e?.message || 'Microphone unavailable.');
+        setHint(message, true);
+      }
+    }
+
+    function stopEverything() {
+      conversationOn = false;
+      turnBusy = false;
+      abortTurn();
+      resetVad();
+      closeMic();
+      setStatus('idle');
+      setEmotion('neutral');
+      updateControls();
+      setHint('Tap Start, then just talk to her.');
+    }
+
+    function beginListening(force = false) {
+      if (!conversationOn || turnBusy) {
+        if (!conversationOn) setStatus('idle');
+        return;
+      }
+      if (micStream) {
+        resetVad();
+        listenReadyAt = performance.now() + (force ? 120 : 350);
+        setStatus('listening');
+        refreshHint();
+        return;
+      }
+      setStatus('listening');
+      openMic().then(() => {
+        if (conversationOn && !turnBusy && micStream) {
+          resetVad();
+          listenReadyAt = performance.now() + 120;
+          setStatus('listening');
+          refreshHint();
+        }
+      }).catch((e) => {
+        conversationOn = false;
+        closeMic();
+        setStatus('idle');
+        updateControls();
+        setHint(e?.message || 'Microphone unavailable.', true);
+      });
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      unlockAudio();
+      if (conversationOn || turnBusy) stopEverything();
+      else startConversation();
+    });
+
+    micSelect.addEventListener('change', async () => {
+      selectedMicId = micSelect.value;
+      try { localStorage.setItem('makiMic', selectedMicId); } catch {}
+      if (!conversationOn) return;
+      const wasBusy = turnBusy;
+      closeMic();
+      resetVad();
+      if (!wasBusy) {
+        try {
+          await ensureAudioContext();
+          await openMic();
+          if (conversationOn && !turnBusy) beginListening(true);
+        } catch (e) {
+          conversationOn = false;
+          closeMic();
+          setStatus('idle');
+          updateControls();
+          setHint(e?.message || 'Microphone unavailable.', true);
+        }
+      }
+    });
+
+    composer.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = textInput.value.trim();
+      if (!text || turnBusy) return;
+      unlockAudio();
+      textInput.value = '';
+      hintErrorAt = 0;
+      runTurn({ text });
+    });
+
+    const THEMES = {
+      dark: { accent: '#ff86b2', gradient: 'aurora', bg: '#0b0912' },
+      light: { accent: '#e85d8f', gradient: 'pearl', bg: '#f1edf8' },
+      sakura: { accent: '#ff8fbf', gradient: 'sakura', bg: '#170d14' },
+      midnight: { accent: '#7aa7ff', gradient: 'midnight', bg: '#060a16' },
+      ocean: { accent: '#4fd6c8', gradient: 'ocean', bg: '#05161a' },
+      lavender: { accent: '#c59bff', gradient: 'lavender', bg: '#110d20' },
     };
 
-    // ── Every frame ──
-    const clock = new THREE.Clock();
-    let mouth = 0;
-    let loudest = 0.05;  // loudest recent level, so quiet and loud voices both move the mouth fully
-    renderer.setAnimationLoop(() => {
-      const level = loudness();
-      loudest = Math.max(0.05, loudest * 0.995, level);
-      mouth += (level / loudest - mouth) * 0.5;  // smoothed so it does not flicker
-      vrm.expressionManager.setValue('aa', mouth);
-      vrm.update(clock.getDelta());
-      controls.update();  // runs the glide
-      renderer.render(scene, camera);
+    const GRADIENTS = {
+      aurora: 'radial-gradient(1100px 700px at 50% 42%, rgba(93, 62, 128, 0.30), transparent 68%), radial-gradient(900px 620px at 12% 12%, rgba(255, 110, 158, 0.13), transparent 62%), radial-gradient(900px 700px at 88% 88%, rgba(97, 122, 255, 0.13), transparent 64%), linear-gradient(160deg, #0d0b15 0%, #09070f 55%, #0d0a14 100%)',
+      pearl: 'radial-gradient(900px 650px at 25% 15%, rgba(255, 180, 210, 0.45), transparent 62%), radial-gradient(900px 700px at 85% 80%, rgba(175, 190, 255, 0.42), transparent 64%), linear-gradient(155deg, #f8f4fc 0%, #ece6f7 55%, #f3eaf9 100%)',
+      sakura: 'radial-gradient(900px 650px at 20% 20%, rgba(255, 130, 180, 0.28), transparent 62%), radial-gradient(900px 700px at 85% 85%, rgba(180, 110, 220, 0.24), transparent 64%), linear-gradient(155deg, #241019 0%, #170d14 55%, #21101c 100%)',
+      midnight: 'radial-gradient(900px 650px at 50% 20%, rgba(70, 110, 220, 0.28), transparent 62%), radial-gradient(800px 650px at 85% 85%, rgba(110, 80, 220, 0.22), transparent 64%), linear-gradient(160deg, #0a1124 0%, #060a16 55%, #0a1020 100%)',
+      ocean: 'radial-gradient(900px 650px at 30% 20%, rgba(38, 180, 180, 0.26), transparent 62%), radial-gradient(900px 700px at 85% 85%, rgba(45, 110, 200, 0.26), transparent 64%), linear-gradient(160deg, #082026 0%, #05161a 55%, #071d22 100%)',
+      lavender: 'radial-gradient(900px 650px at 30% 20%, rgba(170, 120, 255, 0.28), transparent 62%), radial-gradient(900px 700px at 85% 85%, rgba(255, 130, 200, 0.20), transparent 64%), linear-gradient(160deg, #1a1330 0%, #110d20 55%, #19122c 100%)',
+      ember: 'radial-gradient(900px 650px at 25% 20%, rgba(255, 130, 80, 0.28), transparent 62%), radial-gradient(900px 700px at 85% 85%, rgba(190, 80, 150, 0.22), transparent 64%), linear-gradient(155deg, #21130f 0%, #120b0a 55%, #1c1010 100%)',
+    };
+
+    const DEFAULT_SETTINGS = {
+      theme: 'dark',
+      accent: '#ff86b2',
+      bgMode: 'gradient',
+      bgGradient: 'aurora',
+      bgSolid: '#0b0912',
+      bgImage: '',
+      bgImageName: '',
+      bgBlur: 0,
+      bgDim: 0,
+      avatarZoom: 1,
+      avatarY: 0,
+      avatarBrightness: 1,
+      chatFont: 14,
+      bubbleOpacity: 1,
+      showChat: true,
+      volume: 1,
+      speed: 1,
+    };
+
+    function clampNumber(value, min, max, fallback) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function loadSettings() {
+      const base = { ...DEFAULT_SETTINGS };
+      let raw = null;
+      try {
+        raw = JSON.parse(localStorage.getItem('makiSettings') || 'null');
+      } catch {}
+      if (raw && typeof raw === 'object') {
+        const theme = typeof raw.theme === 'string' && THEMES[raw.theme] ? raw.theme : base.theme;
+        base.theme = theme;
+        base.accent = /^#[0-9a-f]{6}$/i.test(raw.accent || '') ? raw.accent.toLowerCase() : THEMES[theme].accent;
+        base.bgMode = ['gradient', 'solid', 'image'].includes(raw.bgMode) ? raw.bgMode : base.bgMode;
+        base.bgGradient = typeof raw.bgGradient === 'string' && GRADIENTS[raw.bgGradient] ? raw.bgGradient : THEMES[theme].gradient;
+        base.bgSolid = /^#[0-9a-f]{6}$/i.test(raw.bgSolid || '') ? raw.bgSolid.toLowerCase() : base.bgSolid;
+        base.bgImage = typeof raw.bgImage === 'string' ? raw.bgImage : '';
+        base.bgImageName = typeof raw.bgImageName === 'string' ? raw.bgImageName : '';
+        base.bgBlur = clampNumber(raw.bgBlur, 0, 24, base.bgBlur);
+        base.bgDim = clampNumber(raw.bgDim, 0, 0.8, base.bgDim);
+        base.avatarZoom = clampNumber(raw.avatarZoom, 0.7, 1.7, base.avatarZoom);
+        base.avatarY = clampNumber(raw.avatarY, -100, 100, base.avatarY);
+        base.avatarBrightness = clampNumber(raw.avatarBrightness, 0.4, 1.6, base.avatarBrightness);
+        base.chatFont = clampNumber(raw.chatFont, 12, 18, base.chatFont);
+        base.bubbleOpacity = clampNumber(raw.bubbleOpacity, 0, 1, base.bubbleOpacity);
+        base.volume = clampNumber(raw.volume, 0, 1, base.volume);
+        base.speed = clampNumber(raw.speed, 0.7, 1.5, base.speed);
+        base.showChat = typeof raw.showChat === 'boolean' ? raw.showChat : base.showChat;
+      }
+      return base;
+    }
+
+    let settings = loadSettings();
+    let avatarApi = null;
+
+    function saveSettings(showNote = false) {
+      try {
+        localStorage.setItem('makiSettings', JSON.stringify(settings));
+        return true;
+      } catch {
+        if (showNote) setSettingsNote('Could not save settings in this browser.', true);
+        return false;
+      }
+    }
+
+    function setSettingsNote(message, isError = false) {
+      settingsNote.textContent = message || '';
+      settingsNote.classList.toggle('error', !!message && isError);
+    }
+
+    function clearSettingsNote() {
+      setSettingsNote('');
+    }
+
+    function hexToRgb(hex) {
+      const match = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+      if (!match) return [255, 134, 178];
+      const n = parseInt(match[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function rgbToHex(rgb) {
+      return '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    }
+
+    function mixRgb(a, b, t) {
+      return a.map((v, i) => v + (b[i] - v) * t);
+    }
+
+    function luminance(rgb) {
+      const channels = rgb.map((v) => {
+        const s = v / 255;
+        return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    }
+
+    function applyAccent(hex) {
+      const base = hexToRgb(hex);
+      const second = luminance(base) > 0.72 ? mixRgb(base, [0, 0, 0], 0.18) : mixRgb(base, [255, 255, 255], 0.28);
+      const strong = mixRgb(base, [0, 0, 0], 0.10);
+      const onAccent = luminance(mixRgb(base, second, 0.5)) > 0.18 ? '#1b1220' : '#ffffff';
+      const root = document.documentElement;
+      root.style.setProperty('--accent', rgbToHex(base));
+      root.style.setProperty('--accent-strong', rgbToHex(strong));
+      root.style.setProperty('--accent-2', rgbToHex(second));
+      root.style.setProperty('--accent-rgb', base.map((v) => Math.round(v)).join(', '));
+      root.style.setProperty('--accent2-rgb', second.map((v) => Math.round(v)).join(', '));
+      root.style.setProperty('--on-accent', onAccent);
+      root.style.setProperty('--violet', rgbToHex(second));
+    }
+
+    function applyTheme(themeId) {
+      const theme = THEMES[themeId] ? themeId : 'dark';
+      const root = document.documentElement;
+      root.dataset.theme = theme;
+      root.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+      root.style.setProperty('--bg', THEMES[theme].bg);
+      applyAccent(settings.accent);
+    }
+
+    function applyBackground() {
+      const hasImage = !!settings.bgImage;
+      const mode = settings.bgMode === 'image' && !hasImage ? 'gradient' : settings.bgMode;
+      backdropEl.classList.remove('mode-gradient', 'mode-solid', 'mode-image');
+      backdropEl.classList.add('mode-' + mode);
+      if (mode === 'image') {
+        bgLayer.style.backgroundColor = 'transparent';
+        bgLayer.style.backgroundImage = `url("${settings.bgImage.replace(/["\\\r\n]/g, '')}")`;
+      } else if (mode === 'solid') {
+        bgLayer.style.backgroundImage = 'none';
+        bgLayer.style.backgroundColor = settings.bgSolid;
+      } else {
+        bgLayer.style.backgroundColor = 'transparent';
+        bgLayer.style.backgroundImage = GRADIENTS[settings.bgGradient] || GRADIENTS.aurora;
+      }
+      bgLayer.style.filter = settings.bgBlur > 0 ? `blur(${settings.bgBlur}px)` : 'none';
+      bgDim.style.opacity = String(settings.bgDim);
+    }
+
+    function applySettings() {
+      applyTheme(settings.theme);
+      applyBackground();
+      document.documentElement.style.setProperty('--chat-font', `${settings.chatFont}px`);
+      document.documentElement.style.setProperty('--bubble-alpha', String(settings.bubbleOpacity));
+      chatPanel.classList.toggle('panel-hidden', !settings.showChat);
+      volumeGain.gain.value = clampNumber(settings.volume, 0, 1, 1);
+      if (avatarApi) avatarApi.apply();
+    }
+
+    function setRange(id, value, label) {
+      const input = $(id);
+      if (input) input.value = value;
+      const output = $(id + '-value');
+      if (output) output.textContent = label;
+    }
+
+    function syncSettingsUI() {
+      document.querySelectorAll('.theme-option').forEach((btn) => {
+        const active = btn.dataset.theme === settings.theme;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.accent-swatch').forEach((btn) => {
+        const active = btn.dataset.accent.toLowerCase() === settings.accent.toLowerCase();
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      accentPicker.value = settings.accent;
+      bgModeSelect.value = settings.bgMode;
+      bgGradientSelect.value = settings.bgGradient;
+      bgSolidInput.value = settings.bgSolid;
+      bgGradientRow.hidden = settings.bgMode !== 'gradient';
+      bgSolidRow.hidden = settings.bgMode !== 'solid';
+      bgImageRow.hidden = settings.bgMode !== 'image';
+      bgImageName.textContent = settings.bgImage ? (settings.bgImageName || 'Custom image') : 'No image chosen';
+      bgImageName.title = settings.bgImageName || '';
+      bgImageClear.disabled = !settings.bgImage;
+      showChatInput.checked = settings.showChat;
+      setRange('bg-blur', Math.round(settings.bgBlur), `${Math.round(settings.bgBlur)}px`);
+      setRange('bg-dim', Math.round(settings.bgDim * 100), `${Math.round(settings.bgDim * 100)}%`);
+      setRange('avatar-zoom', Math.round(settings.avatarZoom * 100), `${Math.round(settings.avatarZoom * 100)}%`);
+      const y = Math.round(settings.avatarY);
+      setRange('avatar-y', y, `${y > 0 ? '+' : ''}${y}`);
+      setRange('avatar-brightness', Math.round(settings.avatarBrightness * 100), `${Math.round(settings.avatarBrightness * 100)}%`);
+      setRange('chat-font', Math.round(settings.chatFont), `${Math.round(settings.chatFont)}px`);
+      setRange('bubble-opacity', Math.round(settings.bubbleOpacity * 100), `${Math.round(settings.bubbleOpacity * 100)}%`);
+      setRange('voice-volume', Math.round(settings.volume * 100), `${Math.round(settings.volume * 100)}%`);
+      setRange('voice-speed', Math.round(settings.speed * 100), `${Math.round(settings.speed * 100)}%`);
+    }
+
+    function bindRange(id, key, fromSlider) {
+      const input = $(id);
+      input.addEventListener('input', () => {
+        settings[key] = fromSlider(Number(input.value));
+        applySettings();
+        syncSettingsUI();
+      });
+      input.addEventListener('change', () => {
+        saveSettings(true);
+      });
+    }
+
+    document.querySelectorAll('.theme-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.theme;
+        if (!THEMES[theme]) return;
+        settings.theme = theme;
+        settings.accent = THEMES[theme].accent;
+        settings.bgGradient = THEMES[theme].gradient;
+        applySettings();
+        syncSettingsUI();
+        saveSettings(true);
+        clearSettingsNote();
+      });
     });
+
+    document.querySelectorAll('.accent-swatch').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        settings.accent = btn.dataset.accent.toLowerCase();
+        applySettings();
+        syncSettingsUI();
+        saveSettings(true);
+        clearSettingsNote();
+      });
+    });
+
+    accentPicker.addEventListener('input', () => {
+      settings.accent = accentPicker.value.toLowerCase();
+      applySettings();
+      syncSettingsUI();
+      clearSettingsNote();
+    });
+    accentPicker.addEventListener('change', () => saveSettings(true));
+
+    bgModeSelect.addEventListener('change', () => {
+      settings.bgMode = bgModeSelect.value;
+      applySettings();
+      syncSettingsUI();
+      saveSettings(true);
+      clearSettingsNote();
+    });
+    bgGradientSelect.addEventListener('change', () => {
+      settings.bgGradient = bgGradientSelect.value;
+      applySettings();
+      syncSettingsUI();
+      saveSettings(true);
+      clearSettingsNote();
+    });
+    bgSolidInput.addEventListener('input', () => {
+      settings.bgSolid = bgSolidInput.value.toLowerCase();
+      applySettings();
+      syncSettingsUI();
+      clearSettingsNote();
+    });
+    bgSolidInput.addEventListener('change', () => saveSettings(true));
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 1600;
+            const iw = img.naturalWidth || 1;
+            const ih = img.naturalHeight || 1;
+            const scale = Math.min(1, maxDim / Math.max(iw, ih));
+            const w = Math.max(1, Math.round(iw * scale));
+            const h = Math.max(1, Math.round(ih * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Could not process that image.');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/webp', 0.84);
+            URL.revokeObjectURL(url);
+            resolve(dataUrl);
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Could not load that image.'));
+        };
+        img.src = url;
+      });
+    }
+
+    bgImageInput.addEventListener('change', async () => {
+      const file = bgImageInput.files?.[0];
+      bgImageInput.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        setSettingsNote('Please choose an image file.', true);
+        return;
+      }
+      try {
+        const dataUrl = await compressImageFile(file);
+        settings.bgImage = dataUrl;
+        settings.bgImageName = file.name;
+        settings.bgMode = 'image';
+        applySettings();
+        syncSettingsUI();
+        if (saveSettings(false)) setSettingsNote(`Background image applied: ${file.name}`);
+        else setSettingsNote('Image applied, but it is too large to save in the browser.', true);
+      } catch (err) {
+        setSettingsNote(err?.message || 'Could not load that image.', true);
+      }
+    });
+
+    bgImageClear.addEventListener('click', () => {
+      settings.bgImage = '';
+      settings.bgImageName = '';
+      if (settings.bgMode === 'image') settings.bgMode = 'gradient';
+      applySettings();
+      syncSettingsUI();
+      saveSettings(true);
+      setSettingsNote('Background image removed.');
+    });
+
+    showChatInput.addEventListener('change', () => {
+      settings.showChat = showChatInput.checked;
+      applySettings();
+      syncSettingsUI();
+      saveSettings(true);
+      clearSettingsNote();
+    });
+
+    bindRange('bg-blur', 'bgBlur', (v) => v);
+    bindRange('bg-dim', 'bgDim', (v) => v / 100);
+    bindRange('avatar-zoom', 'avatarZoom', (v) => v / 100);
+    bindRange('avatar-y', 'avatarY', (v) => v);
+    bindRange('avatar-brightness', 'avatarBrightness', (v) => v / 100);
+    bindRange('chat-font', 'chatFont', (v) => v);
+    bindRange('bubble-opacity', 'bubbleOpacity', (v) => v / 100);
+    bindRange('voice-volume', 'volume', (v) => v / 100);
+    bindRange('voice-speed', 'speed', (v) => v / 100);
+
+    resetSettingsBtn.addEventListener('click', () => {
+      settings = { ...DEFAULT_SETTINGS };
+      applySettings();
+      syncSettingsUI();
+      saveSettings(true);
+      setSettingsNote('Defaults restored.');
+    });
+
+    function setSettingsOpen(open) {
+      settingsPanel.classList.toggle('open', open);
+      settingsPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
+      settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) clearSettingsNote();
+      else bgImageInput.value = '';
+    }
+
+    settingsBtn.addEventListener('click', () => {
+      setSettingsOpen(!settingsPanel.classList.contains('open'));
+    });
+    settingsClose.addEventListener('click', () => setSettingsOpen(false));
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && settingsPanel.classList.contains('open')) setSettingsOpen(false);
+    });
+
+    syncSettingsUI();
+    applySettings();
+
+    await loadStage();
+    refreshMics(false);
+    if (navigator.mediaDevices?.addEventListener) {
+      navigator.mediaDevices.addEventListener('devicechange', () => {
+        refreshMics(false).catch(() => {});
+      });
+    }
+
+    async function loadStage() {
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x000000, 0);
+      renderer.domElement.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;';
+      $('avatar-stage').appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 20);
+      const hemiLight = new THREE.HemisphereLight(0xffeaf4, 0x2a2440, 0.95);
+      scene.add(hemiLight);
+      const keyLight = new THREE.DirectionalLight(0xffffff, Math.PI);
+      keyLight.position.set(1, 1.6, 1.6);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0xff9ec7, 0.85);
+      rimLight.position.set(-1.8, 1.2, -1.4);
+      scene.add(rimLight);
+      const baseLights = { hemi: hemiLight.intensity, key: keyLight.intensity, rim: rimLight.intensity };
+
+      addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        if (avatarApi) updateCompactFraming();
+      });
+
+      const loader = new GLTFLoader();
+      loader.register((parser) => new VRMLoaderPlugin(parser));
+      let vrm;
+      try {
+        vrm = (await loader.loadAsync('maki.vrm')).userData.vrm;
+      } catch (e) {
+        showFatal('Avatar could not be loaded: ' + (e?.message || e));
+        throw e;
+      }
+      VRMUtils.rotateVRM0(vrm);
+      scene.add(vrm.scene);
+
+      const bone = (name) => vrm.humanoid?.getNormalizedBoneNode(name);
+      const expressionManager = vrm.expressionManager;
+      const hasExpression = (name) => !!expressionManager?.getExpression(name);
+
+      const side = vrm.meta.metaVersion === '0' ? -1 : 1;
+      const upperL = bone('leftUpperArm');
+      const upperR = bone('rightUpperArm');
+      const lowerL = bone('leftLowerArm');
+      const lowerR = bone('rightLowerArm');
+      if (upperL) upperL.rotation.z = -side * 1.24;
+      if (upperR) upperR.rotation.z = side * 1.24;
+      if (lowerL) lowerL.rotation.y = -side * 0.28;
+      if (lowerR) lowerR.rotation.y = side * 0.28;
+
+      vrm.update(0);
+      vrm.scene.updateMatrixWorld(true);
+
+      const box = new THREE.Box3().setFromObject(vrm.scene);
+      const height = box.max.y - box.min.y;
+      const initialTargetY = box.min.y + height * 0.80;
+      const targetY = initialTargetY;
+      const halfHeight = height * 0.29;
+      const aspect = window.innerWidth / window.innerHeight;
+      const initialDistance = (halfHeight / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * Math.max(1, 0.9 / aspect);
+      const distance = initialDistance;
+      camera.position.set(0, targetY + height * 0.012, distance);
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, targetY, 0);
+      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      controls.minDistance = 0.5;
+      controls.maxDistance = 5;
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+
+      const compactQuery = window.matchMedia('(max-width: 899.98px)');
+      let baseDistance = camera.position.distanceTo(controls.target);
+      let framingTargetY = targetY;
+      let compactMode = false;
+      let appliedZoom = null;
+      avatarApi = {
+        apply() {
+          const zoom = clampNumber(settings.avatarZoom, 0.7, 1.7, 1);
+          if (zoom !== appliedZoom) {
+            appliedZoom = zoom;
+            const offset = camera.position.clone().sub(controls.target);
+            if (offset.lengthSq() < 1e-6) offset.set(0, 0, 1);
+            offset.setLength(clampNumber(baseDistance / zoom, controls.minDistance, controls.maxDistance));
+            camera.position.copy(controls.target).add(offset);
+            controls.update();
+          }
+          vrm.scene.position.y = (settings.avatarY / 100) * height * 0.16;
+          const brightness = clampNumber(settings.avatarBrightness, 0.4, 1.6, 1);
+          hemiLight.intensity = baseLights.hemi * brightness;
+          keyLight.intensity = baseLights.key * brightness;
+          rimLight.intensity = baseLights.rim * brightness;
+        },
+      };
+
+      function applyFraming() {
+        const deltaY = framingTargetY - controls.target.y;
+        if (Math.abs(deltaY) > 1e-6) {
+          controls.target.y = framingTargetY;
+          camera.position.y += deltaY;
+        }
+        appliedZoom = null;
+        avatarApi.apply();
+      }
+
+      function updateCompactFraming(force = false) {
+        const nextCompact = compactQuery.matches;
+        if (!force && nextCompact === compactMode && !nextCompact) return;
+        if (nextCompact && settingsPanel.classList.contains('open')) setSettingsOpen(false);
+        compactMode = nextCompact;
+        if (nextCompact) {
+          const viewAspect = Math.max(0.2, window.innerWidth / Math.max(1, window.innerHeight));
+          framingTargetY = box.min.y + height * 0.76;
+          baseDistance = (halfHeight / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * Math.max(1, 0.9 / viewAspect) * 1.12;
+        } else {
+          framingTargetY = initialTargetY;
+          baseDistance = initialDistance;
+        }
+        applyFraming();
+      }
+
+      updateCompactFraming(true);
+
+      const spine = bone('spine');
+      const chest = bone('chest');
+      const restSpineX = spine ? spine.rotation.x : 0;
+      const restChestX = chest ? chest.rotation.x : 0;
+
+      const canBlink = hasExpression('blink');
+      const canOpenMouth = hasExpression('aa');
+      let nextBlink = 2 + Math.random() * 3.5;
+      let blinkStart = -1;
+      let blinkValue = 0;
+      let time = 0;
+      const clock = new THREE.Clock();
+
+      const emotionExprs = ['happy', 'angry', 'relaxed', 'sad'];
+      const exprValues = { happy: 0, angry: 0, relaxed: 0, sad: 0 };
+      const exprTargets = { happy: 0, angry: 0, relaxed: 0, sad: 0 };
+      window.__makiSetEmotion = (name) => {
+        clearTimeout(emotionTimer);
+        for (const key of emotionExprs) exprTargets[key] = 0;
+        if (name === 'pouty') exprTargets.angry = 0.9;
+        else if (name === 'happy') exprTargets.happy = 1.0;
+        else if (name === 'shy') { exprTargets.relaxed = 0.85; exprTargets.happy = 0.15; }
+      };
+
+      renderer.setAnimationLoop(() => {
+        const dt = Math.min(clock.getDelta(), 0.1);
+        time += dt;
+
+        const breath = Math.sin(time * 1.5);
+        if (spine) spine.rotation.x = restSpineX + breath * 0.006;
+        if (chest) chest.rotation.x = restChestX + breath * 0.012;
+
+        if (canBlink) {
+          if (blinkStart < 0 && time >= nextBlink) blinkStart = time;
+          if (blinkStart >= 0) {
+            const t = time - blinkStart;
+            if (t < 0.07) blinkValue = t / 0.07;
+            else if (t < 0.19) blinkValue = 1 - (t - 0.07) / 0.12;
+            else {
+              blinkValue = 0;
+              blinkStart = -1;
+              nextBlink = time + 2 + Math.random() * 3.5;
+            }
+          } else {
+            blinkValue = 0;
+          }
+          expressionManager.setValue('blink', Math.min(1, Math.max(0, blinkValue)));
+        }
+
+        for (const key of emotionExprs) {
+          if (!hasExpression(key)) continue;
+          const target = exprTargets[key];
+          exprValues[key] += (target - exprValues[key]) * Math.min(1, dt * 7);
+          if (exprValues[key] < 0.001 && target === 0) exprValues[key] = 0;
+          expressionManager.setValue(key, exprValues[key]);
+        }
+
+        const level = speaking && audioCtx.state === 'running' ? loudness() : 0;
+        loudest = Math.max(0.05, loudest * 0.995, level);
+        const target = speaking ? Math.min(1, Math.pow(level / loudest, 0.8)) : 0;
+        mouth += (target - mouth) * (speaking ? 0.5 : 0.35);
+        if (!speaking && mouth < 0.005) mouth = 0;
+        if (canOpenMouth) expressionManager.setValue('aa', mouth);
+
+        vrm.update(dt);
+        controls.update();
+        renderer.render(scene, camera);
+      });
+
+      setEmotion('neutral');
+      updateControls();
+      setStatus('idle');
+      await nextPaint();
+      appReady = true;
+      loadingScreen.classList.add('hidden');
+    }
+
+    function setEmotion(name) {
+      if (typeof window.__makiSetEmotion === 'function') window.__makiSetEmotion(name);
+    }
+    function scheduleEmotionReset(ms = 4200) {
+      clearTimeout(emotionTimer);
+      emotionTimer = setTimeout(() => {
+        if (!turnBusy && (status === 'listening' || status === 'idle')) setEmotion('neutral');
+      }, ms);
+    }
   </script>
 </body>
 </html>

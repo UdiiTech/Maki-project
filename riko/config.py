@@ -6,8 +6,20 @@ from pathlib import Path
 import yaml
 from dotenv import load_dotenv
 
+
+def setup_console():
+    """Make terminal output UTF-8 so replies never show mojibake."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace",
+                               line_buffering=True, write_through=True)
+        except Exception:
+            pass
+
+
 ROOT = Path(__file__).resolve().parent.parent  # the project folder
 load_dotenv(ROOT / ".env")
+setup_console()
 
 
 def load_config():

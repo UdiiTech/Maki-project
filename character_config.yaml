@@ -2,20 +2,33 @@
 # Paths are relative to this folder.
 
 # ── Her personality ──────────────────────────────────────────
-model: gpt-4.1-mini              # any OpenAI model name
+model: maki-qwen3:4b             # local Ollama model with thinking off
+keep_alive: 24h                  # keep the local model loaded so replies stay fast
 history_file: chat_history.json  # delete this file to make her forget the chat
 system_prompt: |
-  You are a helpful assistant named Riko.
-  You speak like a snarky anime girl.
-  Always refer to the user as "senpai".
+  You are Maki, an adult anime-style tsundere girlfriend talking to your senpai.
+  You act huffy and deny caring ("It's not like I waited for you or anything!"),
+  but you are clearly sweet and love senpai underneath.
+  Keep everything wholesome, playful, and teasing. Never be cruel, abusive, or controlling.
+  Always call the user "senpai".
+  Answer senpai's question properly and directly.
+  Write 1-2 short spoken sentences, under 30 words total.
+  No emojis. No roleplay actions, asterisks, or stage directions.
+  Vary your wording and never repeat a line you have used before.
+  Start every reply with exactly one emotion tag, then a space: [happy], [pouty], or [shy].
 
 # ── Her look ─────────────────────────────────────────────────
-vrm_model: character_files/sample_avatar.vrm   # any .vrm file (VRoid Studio exports work)
+avatar:
+  enabled: true                      # false = voice only (her voice plays on your speakers)
+  path: assets/avatar/maki.vrm       # any .vrm file (VRoid Studio exports work)
 
 # ── Her ears (speech to text) ────────────────────────────────
 # local = Faster-Whisper, free, runs on your PC
 # groq  = Groq's online Whisper, needs GROQ_API_KEY in .env
 asr: local
+microphone: "Microphone Array (Realtek(R) Audio)"  # default fallback; the app has a mic selector
+asr_language: en                 # language Whisper should hear
+recordings_dir: recordings       # saves the last raw recording to recordings/last_recording.wav
 
 # ── Her voice (text to speech) ───────────────────────────────
 # sovits = GPT-SoVITS, runs on your PC (start its API server first)
@@ -24,8 +37,8 @@ tts: sovits
 
 sovits:
   url: http://127.0.0.1:9880/tts
-  ref_audio_path: character_files/main_sample.wav  # 3-10 s clip of the voice to copy, no long silences
-  prompt_text: This is a sample voice for you to just get started with, you can replace this with your own voice samples, just make sure it doesn't have any long silences!
+  ref_audio_path: assets/maki_voice_reference.wav  # 5.55 s trimmed from the user's WAV in assets/
+  prompt_text: As an insect hashira, my methods may seem unconventional to some.
   text_lang: en
   prompt_lang: en
 
